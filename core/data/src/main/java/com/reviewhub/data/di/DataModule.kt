@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
 import com.reviewhub.data.local.ReviewDao
 import com.reviewhub.data.local.ReviewDatabase
+import com.reviewhub.data.preferences.ReviewFilterStore
+import com.reviewhub.data.preferences.ReviewPreferenceStore
 import com.reviewhub.data.preferences.reviewDataStore
 import com.reviewhub.data.repository.ReviewRepositoryImpl
 import com.reviewhub.domain.repository.ReviewRepository
@@ -36,7 +38,11 @@ object DatabaseModule {
 
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class RepositoryModule {
+    abstract class RepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindReviewFilterStore(store: ReviewPreferenceStore): ReviewFilterStore
+
     @Binds
     @Singleton
     abstract fun bindReviewRepository(repository: ReviewRepositoryImpl): ReviewRepository
