@@ -39,6 +39,7 @@ jobs:
       - name: Run unit tests, lint, and assembly for both variants
         run: |
           set -o pipefail
+          rm -rf */build/test-results */*/build/test-results
           ./gradlew testDebugUnitTest testReleaseUnitTest lintDebug lintRelease assembleDebug assembleRelease --console=plain --stacktrace 2>&1 | tee gradle-output.log
 
       - name: Publish Gradle failure annotations
