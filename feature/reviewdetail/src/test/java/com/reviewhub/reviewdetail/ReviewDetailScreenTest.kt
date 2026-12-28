@@ -34,12 +34,17 @@ class ReviewDetailScreenTest {
             reply = null,
         )
 
+        var draftReply = ""
         composeTestRule.setContent {
             ReviewHubTheme(dynamicColor = false) {
                 ReviewDetailScreen(
-                    state = ReviewDetailUiState(review = review, isLoading = false),
+                    state = ReviewDetailUiState(
+                        review = review,
+                        draftReply = draftReply,
+                        isLoading = false,
+                    ),
                     onBack = {},
-                    onDraftChanged = {},
+                    onDraftChanged = { draftReply = it },
                     onSendClicked = { sendCount++ },
                 )
             }
@@ -50,20 +55,6 @@ class ReviewDetailScreenTest {
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Thank you for the feedback.")
         composeTestRule.onNodeWithText(sendLabel).assertIsNotEnabled()
 
-        composeTestRule.setContent {
-            ReviewHubTheme(dynamicColor = false) {
-                ReviewDetailScreen(
-                    state = ReviewDetailUiState(
-                        review = review,
-                        draftReply = "Thank you for the feedback.",
-                        isLoading = false,
-                    ),
-                    onBack = {},
-                    onDraftChanged = {},
-                    onSendClicked = { sendCount++ },
-                )
-            }
-        }
 
         composeTestRule.onNodeWithText(sendLabel).performClick()
         composeTestRule.runOnIdle { assertTrue(sendCount == 1) }
