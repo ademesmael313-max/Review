@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], qualifiers = "w411dp-h891dp")
 class ReviewDetailScreenTest {
     @get:Rule
-    val composeTestRule = createAndroidComposeRule<android.app.Activity>()
+    val composeTestRule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     @Test
     fun sendRequiresTextAndExplicitClick() {
