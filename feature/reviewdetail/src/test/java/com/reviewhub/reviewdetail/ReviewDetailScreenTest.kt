@@ -17,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -55,7 +56,7 @@ class ReviewDetailScreenTest {
             }
         }
 
-        val sendLabel = composeTestRule.context.resources.getString(R.string.send_reply)
+        val sendLabel = RuntimeEnvironment.getApplication().resources.getString(R.string.send_reply)
         composeTestRule.onNodeWithText(sendLabel).assertIsNotEnabled()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Thank you for the feedback.")
         composeTestRule.onNodeWithText(sendLabel).assertIsEnabled()
