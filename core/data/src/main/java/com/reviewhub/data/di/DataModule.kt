@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.room.Room
+import com.reviewhub.data.demo.DemoReviewSeeder
+import com.reviewhub.data.demo.ReviewSeeder
 import com.reviewhub.data.local.ReviewDao
 import com.reviewhub.data.local.ReviewDatabase
 import com.reviewhub.data.preferences.ReviewFilterStore
@@ -39,6 +41,10 @@ object DatabaseModule {
 @Module
 @InstallIn(SingletonComponent::class)
     abstract class RepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindReviewSeeder(seeder: DemoReviewSeeder): ReviewSeeder
+
     @Binds
     @Singleton
     abstract fun bindReviewFilterStore(store: ReviewPreferenceStore): ReviewFilterStore
