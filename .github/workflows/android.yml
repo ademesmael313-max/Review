@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
           cache: gradle
 
       - name: Verify Android SDK
@@ -57,6 +57,12 @@ jobs:
           for report in Path("core").glob("*/build/test-results/testDebugUnitTest/*.xml"):
               selected.append(f"Test report: {report}")
               selected.extend(report.read_text(errors="replace").splitlines()[:20])
+          for report in Path("feature").glob("*/build/test-results/testReleaseUnitTest/*.xml"):
+              selected.append(f"Test report: {report}")
+              selected.extend(report.read_text(errors="replace").splitlines()[:20])
+          for report in Path("core").glob("*/build/test-results/testReleaseUnitTest/*.xml"):
+              selected.append(f"Test report: {report}")
+              selected.extend(report.read_text(errors="replace").splitlines()[:20])
           for index, line in enumerate(lines):
               if any(marker in line for marker in markers):
                   selected.extend(lines[index:index + 24])
@@ -85,4 +91,5 @@ jobs:
             app/build/test-results/
             core/*/build/test-results/
             feature/*/build/test-results/
+            core/*/build/test-results/testReleaseUnitTest/
           if-no-files-found: warn
