@@ -52,7 +52,7 @@ jobs:
           lines = log.read_text(errors="replace").splitlines() if log.exists() else ["Gradle did not produce a log."]
           markers = ("FAILURE:", "What went wrong", "Execution failed", "Caused by:", "e: ", "error:", "> Could not")
           selected = []
-          for report in sorted(Path(".").glob("**/build/test-results/test*UnitTest/*.xml")):
+          for report in sorted(Path(".").glob("**/build/test-results/testDebugUnitTest/*.xml")):
               try:
                   text = report.read_text(errors="replace")
               except OSError:
@@ -61,6 +61,9 @@ jobs:
                   continue
               selected.append(f"Failing test report: {report}")
               selected.extend(line for line in text.splitlines() if any(marker in line for marker in ("<testsuite", "<failure", "message=", "AssertionError", "Exception:")))
+          for index, line in enumerate(lines):
+              if "Task :feature:reviewdetail:test" in line or "BUILD FAILED" in line or "BUILD SUCCESSFUL" in line:
+                  selected.extend(lines[max(0, index - 4):index + 12])
           for index, line in enumerate(lines):
               if any(marker in line for marker in markers):
                   selected.extend(lines[index:index + 24])
