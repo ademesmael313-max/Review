@@ -1,5 +1,6 @@
 package com.reviewhub.reviewdetail
 
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -53,8 +54,7 @@ class ReviewDetailScreenTest {
         val sendLabel = composeTestRule.activity.resources.getString(R.string.send_reply)
         composeTestRule.onNodeWithText(sendLabel).assertIsNotEnabled()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Thank you for the feedback.")
-        composeTestRule.onNodeWithText(sendLabel).assertIsNotEnabled()
-
+        composeTestRule.onNodeWithText(sendLabel).assertIsEnabled()
 
         composeTestRule.onNodeWithText(sendLabel).performClick()
         composeTestRule.runOnIdle { assertTrue(sendCount == 1) }
