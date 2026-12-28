@@ -51,6 +51,12 @@ jobs:
           lines = log.read_text(errors="replace").splitlines() if log.exists() else ["Gradle did not produce a log."]
           markers = ("FAILURE:", "What went wrong", "Execution failed", "Caused by:", "e: ", "error:", "> Could not")
           selected = []
+          for report in Path("feature").glob("*/build/test-results/testDebugUnitTest/*.xml"):
+              selected.append(f"Test report: {report}")
+              selected.extend(report.read_text(errors="replace").splitlines()[:20])
+          for report in Path("core").glob("*/build/test-results/testDebugUnitTest/*.xml"):
+              selected.append(f"Test report: {report}")
+              selected.extend(report.read_text(errors="replace").splitlines()[:20])
           for index, line in enumerate(lines):
               if any(marker in line for marker in markers):
                   selected.extend(lines[index:index + 24])
