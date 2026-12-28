@@ -49,7 +49,14 @@ jobs:
 
           log = Path("gradle-output.log")
           lines = log.read_text(errors="replace").splitlines() if log.exists() else ["Gradle did not produce a log."]
-          message = "\n".join(lines[-120:])
+          markers = ("FAILURE:", "What went wrong", "Execution failed", "Caused by:", "e: ", "error:", "> Could not")
+          selected = []
+          for index, line in enumerate(lines):
+              if any(marker in line for marker in markers):
+                  selected.extend(lines[index:index + 12])
+          if not selected:
+              selected = lines[-80:]
+          message = "\n".join(dict.fromkeys(selected))
           message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           print(f"::error::{message[:60000]}")
           PY
