@@ -51,8 +51,13 @@ jobs:
           lines = log.read_text(errors="replace").splitlines() if log.exists() else ["Gradle did not produce a log."]
           markers = ("FAILURE:", "What went wrong", "Execution failed", "Caused by:", "e: ", "error:", "> Could not")
           selected = []
-          for report in sorted(Path(".").glob("*/build/test-results/test*UnitTest/*.xml")) + sorted(Path("*/*/build/test-results/test*UnitTest/*.xml")):
-              text = report.read_text(errors="replace")
+          report_paths = sorted(Path(".").glob("*/build/test-results/test*UnitTest/*.xml"))
+          report_paths += sorted(Path("*/*/build/test-results/test*UnitTest/*.xml"))
+          for report in set(report_paths):
+              try:
+                  text = report.read_text(errors="replace")
+              except OSError:
+                  continue
               if 'failures="0"' in text and 'errors="0"' in text:
                   continue
               selected.append(f"Failing test report: {report}")
