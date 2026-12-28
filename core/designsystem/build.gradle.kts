@@ -30,7 +30,7 @@ dependencies {
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.coil.compose)
-    implementation(projects.core.domain)
+    implementation(project(":core:domain"))
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

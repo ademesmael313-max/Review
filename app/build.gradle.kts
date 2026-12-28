@@ -65,11 +65,11 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-    implementation(projects.core.designsystem)
-    implementation(projects.core.domain)
-    implementation(projects.core.data)
-    implementation(projects.feature.dashboard)
-    implementation(projects.feature.reviewdetail)
+    implementation(project(":core:designsystem"))
+    implementation(project(":core:domain"))
+    implementation(project(":core:data"))
+    implementation(project(":feature:dashboard"))
+    implementation(project(":feature:reviewdetail"))
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }
