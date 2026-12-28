@@ -1,6 +1,6 @@
 package com.reviewhub.data.repository
 
-import com.reviewhub.data.demo.DemoReviewSeeder
+import com.reviewhub.data.demo.ReviewSeeder
 import com.reviewhub.data.local.ReviewDao
 import com.reviewhub.data.local.ReviewEntity
 import com.reviewhub.data.preferences.ReviewPreferenceStore
@@ -18,7 +18,7 @@ import javax.inject.Singleton
 class ReviewRepositoryImpl @Inject constructor(
     private val reviewDao: ReviewDao,
     private val preferenceStore: ReviewPreferenceStore,
-    private val demoSeeder: DemoReviewSeeder,
+    private val demoSeeder: ReviewSeeder,
 ) : ReviewRepository {
     override fun observeReviews(): Flow<List<Review>> = flow {
         demoSeeder.ensureSeeded()

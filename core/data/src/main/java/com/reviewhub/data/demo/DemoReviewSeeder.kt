@@ -11,11 +11,15 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
+interface ReviewSeeder {
+    suspend fun ensureSeeded()
+}
+
 @Singleton
 class DemoReviewSeeder @Inject constructor(
     @ApplicationContext private val context: Context,
     private val reviewDao: ReviewDao,
-) {
+) : ReviewSeeder {
     private val seedMutex = Mutex()
 
     suspend fun ensureSeeded() = seedMutex.withLock {
