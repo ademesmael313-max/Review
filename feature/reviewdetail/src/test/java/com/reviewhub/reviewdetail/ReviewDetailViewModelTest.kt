@@ -97,8 +97,6 @@ class ReviewDetailViewModelTest {
         val viewModel = viewModel(FakeReviewRepository(), reviewId = null)
 
         viewModel.uiState.test {
-            awaitItem()
-            advanceUntilIdle()
             val state = awaitItem()
             assertTrue(state.isNotFound)
             assertNull(state.review)

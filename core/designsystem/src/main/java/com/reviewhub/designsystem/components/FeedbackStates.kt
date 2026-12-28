@@ -76,11 +76,16 @@ fun MessageState(
 }
 
 @Composable
-fun ErrorState(message: String, onRetry: () -> Unit) {
+fun ErrorState(
+    message: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     MessageState(
         title = stringResource(R.string.state_error_title),
         message = message,
         actionLabel = stringResource(R.string.action_retry),
         onAction = onRetry,
+        modifier = modifier,
     )
 }

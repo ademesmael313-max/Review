@@ -2,6 +2,8 @@ package com.reviewhub.data.repository
 
 import com.reviewhub.data.demo.DemoReviewSeeder
 import com.reviewhub.data.local.ReviewDao
+import com.reviewhub.data.local.ReviewEntity
+import com.reviewhub.data.local.toDomain
 import com.reviewhub.data.preferences.ReviewPreferenceStore
 import com.reviewhub.domain.model.Review
 import com.reviewhub.domain.model.ReviewFilter
@@ -21,7 +23,7 @@ class ReviewRepositoryImpl @Inject constructor(
 ) : ReviewRepository {
     override fun observeReviews(): Flow<List<Review>> = flow {
         demoSeeder.ensureSeeded()
-        emitAll(reviewDao.observeAll().map { entities -> entities.map(ReviewEntityMapper) })
+        emitAll(reviewDao.observeAll().map { entities -> entities.map(ReviewEntity::toDomain) })
     }
 
     override fun observeReview(reviewId: String): Flow<Review?> =
@@ -44,5 +46,3 @@ class ReviewRepositoryImpl @Inject constructor(
         check(updatedRows == 1) { "The review could not be updated." }
     }
 }
-
-private val ReviewEntityMapper = com.reviewhub.data.local.ReviewEntity::toDomain

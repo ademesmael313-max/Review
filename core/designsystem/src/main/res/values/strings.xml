@@ -10,4 +10,5 @@
     <string name="preview_relative_date">Today</string>
     <string name="preview_review_comment">The service was slow during lunch today.</string>
     <string name="preview_summary_label">Needs attention</string>
+    <string name="preview_reviewer_name">Demo reviewer</string>
 </resources>

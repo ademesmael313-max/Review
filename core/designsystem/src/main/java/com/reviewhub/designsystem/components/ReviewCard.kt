@@ -111,7 +111,7 @@ private fun ReviewCardPreview() {
         ReviewCard(
             review = Review(
                 id = "preview",
-                reviewerName = "Demo reviewer",
+                reviewerName = stringResource(R.string.preview_reviewer_name),
                 avatarUrl = null,
                 rating = 1,
                 comment = stringResource(R.string.preview_review_comment),

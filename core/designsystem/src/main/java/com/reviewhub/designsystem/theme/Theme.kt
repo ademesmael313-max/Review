@@ -56,7 +56,7 @@ fun ReviewHubTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = MaterialTheme.typography,
+        typography = ReviewHubTypography,
         content = content,
     )
 }
