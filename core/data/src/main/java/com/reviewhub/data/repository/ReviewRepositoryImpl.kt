@@ -3,7 +3,7 @@ package com.reviewhub.data.repository
 import com.reviewhub.data.demo.ReviewSeeder
 import com.reviewhub.data.local.ReviewDao
 import com.reviewhub.data.local.ReviewEntity
-import com.reviewhub.data.preferences.ReviewPreferenceStore
+import com.reviewhub.data.preferences.ReviewFilterStore
 import com.reviewhub.domain.model.Review
 import com.reviewhub.domain.model.ReviewFilter
 import com.reviewhub.domain.repository.ReviewRepository
@@ -17,7 +17,7 @@ import javax.inject.Singleton
 @Singleton
 class ReviewRepositoryImpl @Inject constructor(
     private val reviewDao: ReviewDao,
-    private val preferenceStore: ReviewPreferenceStore,
+    private val preferenceStore: ReviewFilterStore,
     private val demoSeeder: ReviewSeeder,
 ) : ReviewRepository {
     override fun observeReviews(): Flow<List<Review>> = flow {

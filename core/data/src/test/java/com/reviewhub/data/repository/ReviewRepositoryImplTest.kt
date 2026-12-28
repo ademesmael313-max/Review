@@ -3,7 +3,7 @@ package com.reviewhub.data.repository
 import com.reviewhub.data.local.ReviewDao
 import com.reviewhub.data.local.ReviewEntity
 import com.reviewhub.data.demo.ReviewSeeder
-import com.reviewhub.data.preferences.ReviewPreferenceStore
+import com.reviewhub.data.preferences.ReviewFilterStore
 import com.reviewhub.domain.model.ReviewFilter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -48,7 +48,7 @@ private class RecordingReviewDao : ReviewDao {
     }
 }
 
-private class FakePreferenceStore : ReviewPreferenceStore {
+private class FakePreferenceStore : ReviewFilterStore {
     private val filters = MutableStateFlow(ReviewFilter.ALL)
     override val selectedFilter: Flow<ReviewFilter> = filters
     override suspend fun setFilter(filter: ReviewFilter) {
