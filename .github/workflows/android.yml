@@ -49,16 +49,9 @@ jobs:
 
           log = Path("gradle-output.log")
           lines = log.read_text(errors="replace").splitlines() if log.exists() else ["Gradle did not produce a log."]
-          markers = (
-              "FAILURE:", "What went wrong", "Execution failed", "Caused by:",
-              "e: ", "error:", "> Task ", "> Could not", "Lint found",
-          )
-          errors = [line for line in lines if any(marker in line for marker in markers)]
-          selected = errors[-60:] if errors else lines[-60:]
-          for line in selected:
-              message = line.strip()
-              message = message.replace("%", "%25").replace("\r", "%0D")
-              print(f"::error::{message[:1800]}")
+          message = "\n".join(lines[-120:])
+          message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::error::{message[:60000]}")
           PY
 
       - name: Upload reports
