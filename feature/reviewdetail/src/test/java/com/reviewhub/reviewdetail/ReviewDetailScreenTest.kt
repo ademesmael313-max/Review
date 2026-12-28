@@ -3,7 +3,7 @@ package com.reviewhub.reviewdetail
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -24,7 +24,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], qualifiers = "w411dp-h891dp")
 class ReviewDetailScreenTest {
     @get:Rule
-    val composeTestRule = createAndroidComposeRule<androidx.activity.ComponentActivity>()
+    val composeTestRule = createComposeRule()
 
     @Test
     fun sendRequiresTextAndExplicitClick() {
@@ -55,7 +55,7 @@ class ReviewDetailScreenTest {
             }
         }
 
-        val sendLabel = composeTestRule.activity.resources.getString(R.string.send_reply)
+        val sendLabel = composeTestRule.context.resources.getString(R.string.send_reply)
         composeTestRule.onNodeWithText(sendLabel).assertIsNotEnabled()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Thank you for the feedback.")
         composeTestRule.onNodeWithText(sendLabel).assertIsEnabled()
