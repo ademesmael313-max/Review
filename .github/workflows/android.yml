@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Unit tests, lint, and debug build
+    name: Unit tests, lint, and debug/release builds
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -33,8 +33,8 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
 
-      - name: Run unit tests, lint, and debug assembly
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Run unit tests, lint, and assembly for both variants
+        run: ./gradlew testDebugUnitTest testReleaseUnitTest lintDebug lintRelease assembleDebug assembleRelease
 
       - name: Upload reports
         if: always()
