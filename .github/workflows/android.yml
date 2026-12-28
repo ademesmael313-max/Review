@@ -57,6 +57,9 @@ jobs:
           for index, line in enumerate(lines):
               if "FAILED" in line or "tests completed" in line:
                   selected.extend(lines[max(0, index - 8):index + 8])
+          for index, line in enumerate(lines):
+              if any(marker in line for marker in ("expected:", "AssertionError", "Exception:", "at com.reviewhub", "Caused by:")):
+                  selected.extend(lines[max(0, index - 6):index + 12])
           if not selected:
               selected = lines[-120:]
           message = "\n".join(dict.fromkeys(selected))
