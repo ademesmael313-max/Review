@@ -1,0 +1,19 @@
+<resources>
+    <string name="dashboard_title">Review Hub</string>
+    <string name="dashboard_shop_name">Maple &amp; Bean</string>
+    <string name="dashboard_demo_notice">Demo workspace · Replies are saved only on this phone</string>
+    <string name="dashboard_needs_attention">Need attention</string>
+    <string name="dashboard_average_rating">Average rating</string>
+    <string name="dashboard_average_value">%1$.1f</string>
+    <string name="dashboard_no_rating">—</string>
+    <plurals name="dashboard_review_count">
+        <item quantity="one">%1$d review</item>
+        <item quantity="other">%1$d reviews</item>
+    </plurals>
+    <string name="dashboard_empty_title">No reviews here</string>
+    <string name="dashboard_empty_message">Try another filter to see the rest of your reviews.</string>
+    <string name="dashboard_error_message">Review Hub could not load your reviews. Please try again.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_needs_attention">Needs attention</string>
+    <string name="filter_low_ratings">Low ratings</string>
+</resources>

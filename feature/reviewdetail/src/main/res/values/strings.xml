@@ -1,0 +1,16 @@
+<resources>
+    <string name="review_detail_title">Review</string>
+    <string name="action_back">Back</string>
+    <string name="review_not_found_title">Review not found</string>
+    <string name="review_not_found_message">It may no longer be available. Return to the review list.</string>
+    <string name="action_back_to_reviews">Back to reviews</string>
+    <string name="current_owner_reply">Your current reply</string>
+    <string name="write_reply_label">Write your reply</string>
+    <string name="edit_reply_label">Edit your reply</string>
+    <string name="reply_manual_notice">Nothing is sent automatically. Review the text, then tap Send.</string>
+    <string name="send_reply">Send reply</string>
+    <string name="update_reply">Update reply</string>
+    <string name="sending_reply">Saving…</string>
+    <string name="reply_sent_message">Reply saved on this phone</string>
+    <string name="reply_failed_message">The reply could not be saved. Please try again.</string>
+</resources>

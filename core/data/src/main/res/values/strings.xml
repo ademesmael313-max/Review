@@ -1,0 +1,20 @@
+<resources>
+    <string name="demo_reviewer_sara">Sara M.</string>
+    <string name="demo_review_sara">We waited forty minutes for lunch and the food arrived cold. The staff were kind, but nobody checked on us.</string>
+    <string name="demo_reviewer_daniel">Daniel K.</string>
+    <string name="demo_review_daniel">My order was missing two items. I called later, but the line was busy every time.</string>
+    <string name="demo_reviewer_maya">Maya T.</string>
+    <string name="demo_review_maya">Fresh bread, friendly service, and a lovely quiet corner to work in.</string>
+    <string name="demo_reply_maya">Thank you, Maya. We are glad you found a comfortable spot and hope to see you again soon.</string>
+    <string name="demo_reviewer_alex">Alex B.</string>
+    <string name="demo_review_alex">The opening time online was wrong, so I arrived before the shop was open.</string>
+    <string name="demo_reply_alex">Thank you for flagging this, Alex. We have corrected the opening time online.</string>
+    <string name="demo_reviewer_leyla">Leyla H.</string>
+    <string name="demo_review_leyla">Good coffee and quick service. The music was a little loud near the counter.</string>
+    <string name="demo_reviewer_noah">Noah G.</string>
+    <string name="demo_review_noah">The pastries were excellent and the team made my morning.</string>
+    <string name="demo_reviewer_hana">Hana R.</string>
+    <string name="demo_review_hana">Nice selection. It took a while to find someone at the register.</string>
+    <string name="demo_reviewer_sam">Sam D.</string>
+    <string name="demo_review_sam">A reliable neighborhood shop with helpful staff.</string>
+</resources>
