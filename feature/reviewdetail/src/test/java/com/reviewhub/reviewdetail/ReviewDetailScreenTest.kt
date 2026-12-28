@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], qualifiers = "w411dp-h891dp")
 class ReviewDetailScreenTest {
     @get:Rule
-    val composeTestRule = createAndroidComposeRule()
+    val composeTestRule = createAndroidComposeRule<android.app.Activity>()
 
     @Test
     fun sendRequiresTextAndExplicitClick() {
@@ -45,7 +45,7 @@ class ReviewDetailScreenTest {
             }
         }
 
-        val sendLabel = composeTestRule.activity.getString(R.string.send_reply)
+        val sendLabel = composeTestRule.activity.resources.getString(R.string.send_reply)
         composeTestRule.onNodeWithText(sendLabel).assertIsNotEnabled()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Thank you for the feedback.")
         composeTestRule.onNodeWithText(sendLabel).assertIsNotEnabled()
