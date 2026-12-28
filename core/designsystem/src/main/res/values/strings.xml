@@ -1,0 +1,14 @@
+<resources>
+    <string name="review_rating">%1$d out of %2$d stars</string>
+    <string name="review_status_needs_attention">Needs attention</string>
+    <string name="review_status_replied">Replied</string>
+    <string name="review_status_low_rating">Low rating</string>
+    <string name="review_status_new">New review</string>
+    <string name="state_error_title">Something went wrong</string>
+    <string name="action_retry">Try again</string>
+    <string name="state_loading_reviews">Loading reviews</string>
+    <string name="preview_relative_date">Today</string>
+    <string name="preview_review_comment">The service was slow during lunch today.</string>
+    <string name="preview_summary_label">Needs attention</string>
+    <string name="preview_reviewer_name">Demo reviewer</string>
+</resources>
