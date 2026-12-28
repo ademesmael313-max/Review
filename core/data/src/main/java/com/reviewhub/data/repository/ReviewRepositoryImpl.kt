@@ -3,7 +3,6 @@ package com.reviewhub.data.repository
 import com.reviewhub.data.demo.DemoReviewSeeder
 import com.reviewhub.data.local.ReviewDao
 import com.reviewhub.data.local.ReviewEntity
-import com.reviewhub.data.local.toDomain
 import com.reviewhub.data.preferences.ReviewPreferenceStore
 import com.reviewhub.domain.model.Review
 import com.reviewhub.domain.model.ReviewFilter

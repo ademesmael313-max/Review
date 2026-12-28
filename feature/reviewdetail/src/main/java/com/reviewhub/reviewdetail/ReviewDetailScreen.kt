@@ -167,7 +167,7 @@ private fun ReviewDetailContent(
             style = MaterialTheme.typography.bodyLarge,
         )
 
-        if (review.reply != null) {
+        review.reply?.let { reply ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HorizontalDivider()
                 Text(
@@ -175,7 +175,7 @@ private fun ReviewDetailContent(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = review.reply.comment,
+                    text = reply.comment,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
