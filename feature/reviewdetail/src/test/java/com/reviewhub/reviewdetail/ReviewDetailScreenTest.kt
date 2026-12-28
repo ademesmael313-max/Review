@@ -7,6 +7,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.reviewhub.designsystem.theme.ReviewHubTheme
 import com.reviewhub.domain.model.Review
 import org.junit.Assert.assertTrue
@@ -35,8 +39,8 @@ class ReviewDetailScreenTest {
             reply = null,
         )
 
-        var draftReply = ""
         composeTestRule.setContent {
+            var draftReply by remember { mutableStateOf("") }
             ReviewHubTheme(dynamicColor = false) {
                 ReviewDetailScreen(
                     state = ReviewDetailUiState(
