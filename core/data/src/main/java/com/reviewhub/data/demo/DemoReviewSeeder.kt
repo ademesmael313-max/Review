@@ -22,7 +22,7 @@ class DemoReviewSeeder @Inject constructor(
 ) : ReviewSeeder {
     private val seedMutex = Mutex()
 
-    suspend fun ensureSeeded() = seedMutex.withLock {
+    override suspend fun ensureSeeded() = seedMutex.withLock {
         withContext(Dispatchers.IO) {
             if (reviewDao.count() > 0) return@withContext
 
