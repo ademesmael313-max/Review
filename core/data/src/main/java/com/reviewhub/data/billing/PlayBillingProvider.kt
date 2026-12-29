@@ -7,11 +7,11 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
-import com.android.billingclient.api.SubscriptionUpdateParams
 import com.reviewhub.data.account.CallableClient
 import com.reviewhub.domain.model.Entitlement
 import com.reviewhub.domain.model.Plan
@@ -20,9 +20,12 @@ import com.reviewhub.domain.model.PurchaseResult
 import com.reviewhub.domain.model.PurchaseState
 import com.reviewhub.domain.repository.BillingProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
@@ -42,30 +45,34 @@ class PlayBillingProvider @Inject constructor(
     private val callableClient: CallableClient,
 ) : BillingProvider {
 
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val entitlement = MutableStateFlow(Entitlement())
-    private val pendingPurchase = CompletableDeferred<PurchaseResult>()
     @Volatile private var activity: Activity? = null
 
     private val purchasesUpdatedListener = PurchasesUpdatedListener { result, purchases ->
+        val pending = pendingPurchase
+        pendingPurchase = null
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 val purchase = purchases?.firstOrNull()
                 if (purchase == null) {
-                    pendingPurchase.complete(PurchaseResult(PurchaseState.FAILED, "Play returned no purchase."))
-                    return@PurchasesUpdatedListener
+                    pending?.complete(PurchaseResult(PurchaseState.FAILED, "Play returned no purchase."))
+                } else {
+                    verifyAndComplete(purchase, pending)
                 }
-                complete(purchase)
             }
 
             BillingClient.BillingResponseCode.USER_CANCELED ->
-                pendingPurchase.complete(PurchaseResult(PurchaseState.CANCELLED, "Purchase cancelled."))
+                pending?.complete(PurchaseResult(PurchaseState.CANCELLED, "Purchase cancelled."))
 
             else ->
-                pendingPurchase.complete(
+                pending?.complete(
                     PurchaseResult(PurchaseState.FAILED, "Play returned ${result.responseCode}."),
                 )
         }
     }
+
+    @Volatile private var pendingPurchase: kotlinx.coroutines.CompletableDeferred<PurchaseResult>? = null
 
     private val client: BillingClient by lazy {
         BillingClient.newBuilder(context)
@@ -87,17 +94,16 @@ class PlayBillingProvider @Inject constructor(
     override suspend fun loadPlans(): List<Plan> {
         val productIds = queryProductIds()
         if (productIds.isEmpty()) return emptyList()
-        val details = queryProductDetails(productIds)
+        val details = queryProductDetails(productIds.map { it.productId })
         return productIds.mapNotNull { product ->
-            val detail = details[product.productId]
+            val offer = details[product.productId]?.firstOrNull()?.subscriptionOfferDetails?.firstOrNull()
             Plan(
                 productId = product.productId,
                 tier = product.tier,
                 locations = product.locations,
                 trialDays = product.trialDays,
-                formattedPrice = detail?.firstOrNull()?.subscriptionOfferDetails?.firstOrNull()?.pricingPhases
-                    ?.pricingPhaseList?.firstOrNull()?.formattedPrice,
-                offerToken = detail?.firstOrNull()?.subscriptionOfferDetails?.firstOrNull()?.offerToken,
+                formattedPrice = offer?.pricingPhases?.pricingPhaseList?.firstOrNull()?.formattedPrice,
+                offerToken = offer?.offerToken,
             )
         }
     }
@@ -106,24 +112,27 @@ class PlayBillingProvider @Inject constructor(
         val host = activity ?: return PurchaseResult(PurchaseState.FAILED, "Open the screen to continue.")
         connect()
         val details = queryProductDetails(listOf(plan.productId))[plan.productId]?.firstOrNull()
-        if (details == null) {
-            return PurchaseResult(PurchaseState.FAILED, "This plan is not available in your country.")
-        }
-        val params = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(
-                listOf(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(details)
-                        .setOfferToken(plan.offerToken ?: details.subscriptionOfferDetails?.firstOrNull()?.offerToken)
-                        .build(),
-                ),
-            )
+            ?: return PurchaseResult(PurchaseState.FAILED, "This plan is not available in your country.")
+        val offerToken = plan.offerToken
+            ?: details.subscriptionOfferDetails?.firstOrNull()?.offerToken
+            ?: return PurchaseResult(PurchaseState.FAILED, "No subscription offer is available.")
+
+        val productParams = BillingFlowParams.ProductDetailsParams.newBuilder()
+            .setProductDetails(details)
+            .setOfferToken(offerToken)
             .build()
-        val result = client.launchBillingFlow(host, params)
+        val flowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(listOf(productParams))
+            .build()
+
+        val deferred = kotlinx.coroutines.CompletableDeferred<PurchaseResult>()
+        pendingPurchase = deferred
+        val result = client.launchBillingFlow(host, flowParams)
         if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+            pendingPurchase = null
             return PurchaseResult(PurchaseState.FAILED, "Play could not start the purchase (${result.responseCode}).")
         }
-        return withTimeoutOrNull(10 * 60 * 1000L) { pendingPurchase.await() }
+        return withTimeoutOrNull(PURCHASE_TIMEOUT_MS) { deferred.await() }
             ?: PurchaseResult(PurchaseState.PENDING, "Purchase is still processing.")
     }
 
@@ -140,35 +149,40 @@ class PlayBillingProvider @Inject constructor(
         connect()
         queryOwnedPurchases()
         return runCatching {
-            val result = callableClient.call("billingEntitlement")
-            parseEntitlement(result).also { entitlement.value = it }
-        }.getOrElse {
-            Log.w(TAG, "Could not refresh entitlement", it)
+            parseEntitlement(callableClient.call("billingEntitlement")).also { entitlement.value = it }
+        }.getOrElse { error ->
+            Log.w(TAG, "Could not refresh entitlement", error)
             entitlement.value
         }
     }
 
-    private fun complete(purchase: Purchase) {
-        val result = runCatching {
-            val verified = callableClient.call(
-                "verifyPlayPurchase",
-                JSONObject()
-                    .put("purchaseToken", purchase.purchaseToken)
-                    .put("productId", purchase.products.firstOrNull().orEmpty()),
-            )
-            parseEntitlement(verified.optJSONObject("entitlement"))
-        }.getOrElse { error ->
-            Log.w(TAG, "Purchase verification failed", error)
-            null
+    private fun verifyAndComplete(
+        purchase: Purchase,
+        pending: kotlinx.coroutines.CompletableDeferred<PurchaseResult>?,
+    ) {
+        scope.launch {
+            val productId = purchase.products.firstOrNull().orEmpty()
+            val verified = runCatching {
+                val response = callableClient.call(
+                    "verifyPlayPurchase",
+                    JSONObject()
+                        .put("purchaseToken", purchase.purchaseToken)
+                        .put("productId", productId),
+                )
+                parseEntitlement(response.optJSONObject("entitlement"))
+            }.getOrElse { error ->
+                Log.w(TAG, "Purchase verification failed", error)
+                null
+            }
+            if (verified == null) {
+                pending?.complete(
+                    PurchaseResult(PurchaseState.FAILED, "Google Play could not verify this purchase. Try again."),
+                )
+            } else {
+                entitlement.value = verified
+                pending?.complete(PurchaseResult(PurchaseState.SUCCESS, entitlement = verified))
+            }
         }
-        if (verified == null) {
-            pendingPurchase.complete(
-                PurchaseResult(PurchaseState.FAILED, "Google Play could not verify this purchase. Try again."),
-            )
-            return
-        }
-        entitlement.value = verified
-        pendingPurchase.complete(PurchaseResult(PurchaseState.SUCCESS, entitlement = verified))
     }
 
     private suspend fun queryProductIds(): List<ProductConfig> {
@@ -186,7 +200,7 @@ class PlayBillingProvider @Inject constructor(
         }
     }
 
-    private suspend fun queryProductDetails(productIds: List<String>): Map<String, List<com.android.billingclient.api.ProductDetails>> {
+    private suspend fun queryProductDetails(productIds: List<String>): Map<String, List<ProductDetails>> {
         connect()
         val params = QueryProductDetailsParams.newBuilder()
             .setProductList(
@@ -199,13 +213,13 @@ class PlayBillingProvider @Inject constructor(
             )
             .build()
         return suspendCancellableCoroutine { continuation ->
-            client.queryProductDetailsAsync(params) { billingResult, details ->
-                continuation.resume(details.groupBy { it.productId })
+            client.queryProductDetailsAsync(params) { _, detailsResult ->
+                continuation.resume(detailsResult.productDetailsList.groupBy { it.productId })
             }
         }
     }
 
-    private suspend fun queryOwnedPurchases() {
+    private fun queryOwnedPurchases() {
         val params = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.SUBS)
             .build()
@@ -243,5 +257,6 @@ class PlayBillingProvider @Inject constructor(
 
     private companion object {
         const val TAG = "PlayBilling"
+        const val PURCHASE_TIMEOUT_MS = 10 * 60 * 1000L
     }
 }
