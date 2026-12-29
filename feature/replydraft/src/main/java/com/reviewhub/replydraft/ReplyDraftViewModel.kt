@@ -28,7 +28,7 @@ class ReplyDraftViewModel @Inject constructor(
     private val templateRepository: ReplyTemplateRepository,
 ) : ViewModel() {
 
-    private val reviewId: String = savedStateHandle.get<String>(REVIEW_ID_ARG).orEmpty()
+    private val reviewId: String = savedStateHandle.get<String>(REPLY_DRAFT_REVIEW_ID_ARG).orEmpty()
     private val _uiState = MutableStateFlow(ReplyDraftUiState(reviewId = reviewId))
     val uiState: StateFlow<ReplyDraftUiState> = _uiState.asStateFlow()
 
