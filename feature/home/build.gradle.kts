@@ -30,7 +30,7 @@ android {
 }
 
 tasks.withType<Test>().configureEach {
-    failOnNoMatchingTests = false
+    filter { failOnNoMatchingTests = false }
 }
 
 dependencies {
