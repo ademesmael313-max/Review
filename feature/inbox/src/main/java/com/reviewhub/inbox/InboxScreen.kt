@@ -81,9 +81,6 @@ fun InboxRoute(
     viewModel: InboxViewModel = hiltViewModel(),
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
-    // The subtitle is the only place that reads the counts, so it recomposes on its own
-    // while the list keeps its stable per-review keys.
-    val subtitle by remember(state.allReviews) { derivedStateOf { state.allReviews.size to state.attentionCount } }
     InboxScreen(
         state = state,
         onQueryChanged = viewModel::onQueryChanged,
@@ -122,6 +119,12 @@ fun InboxScreen(
     val undoLabel = stringResource(R.string.inbox_undo)
 
     val haptics = rememberHaptics()
+
+    // The subtitle is the only place that reads the counts, so it recomposes on its own
+    // while the list keeps its stable per-review keys.
+    val subtitle by remember(state.allReviews) {
+        derivedStateOf { state.allReviews.size to state.attentionCount }
+    }
 
     LaunchedEffect(state.lastHandled?.id) {
         val handled = state.lastHandled ?: return@LaunchedEffect
