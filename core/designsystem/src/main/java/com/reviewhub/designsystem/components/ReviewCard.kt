@@ -68,16 +68,17 @@ fun ReviewCard(
                 else -> R.string.review_status_new
             },
         )
+        val cardDescription = stringResource(
+            R.string.review_card_semantics,
+            review.reviewerName,
+            ratingLabel,
+            statusLabel,
+        )
         Column(
             modifier = Modifier
                 .padding(20.dp)
                 .semantics(mergeDescendants = true) {
-                    contentDescription = stringResource(
-                        R.string.review_card_semantics,
-                        review.reviewerName,
-                        ratingLabel,
-                        statusLabel,
-                    )
+                    contentDescription = cardDescription
                 },
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

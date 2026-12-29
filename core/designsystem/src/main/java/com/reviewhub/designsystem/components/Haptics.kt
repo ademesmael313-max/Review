@@ -4,13 +4,12 @@ import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.platform.HapticFeedbackType
 
 /**
- * Small, deliberate haptic cues. Each call is guarded so a device without haptics — or an
- * API level that does not know the constant — simply does nothing.
+ * Small, deliberate haptic cues. Every call goes through the host view and is best effort:
+ * a device without haptics — or an API level that does not know a constant — simply does
+ * nothing, and nothing in the UI depends on the cue having fired.
  */
 enum class HapticCue {
     SUCCESS,
@@ -20,9 +19,8 @@ enum class HapticCue {
 
 @Composable
 fun rememberHaptics(): (HapticCue) -> Unit {
-    val hapticFeedback = LocalHapticFeedback.current
     val view = LocalView.current
-    return remember(view, hapticFeedback) {
+    return remember(view) {
         { cue ->
             val constant = when (cue) {
                 HapticCue.SUCCESS ->
@@ -35,16 +33,7 @@ fun rememberHaptics(): (HapticCue) -> Unit {
                 HapticCue.LIGHT -> HapticFeedbackConstants.KEYBOARD_TAP
                 HapticCue.WARNING -> HapticFeedbackConstants.LONG_PRESS
             }
-            val performed = view.performHapticFeedback(constant)
-            if (!performed) {
-                hapticFeedback.performHapticFeedback(
-                    when (cue) {
-                        HapticCue.SUCCESS -> HapticFeedbackType.LongPress
-                        HapticCue.LIGHT -> HapticFeedbackType.TextHandleMove
-                        HapticCue.WARNING -> HapticFeedbackType.LongPress
-                    },
-                )
-            }
+            view.performHapticFeedback(constant)
         }
     }
 }
