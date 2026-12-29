@@ -350,7 +350,7 @@ private fun FacebookReplyFallback(
     onManualAction: (String, com.reviewhub.domain.model.ManualAction) -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val replyText = state.draft.ifBlank { review.reply?.comment.orEmpty() }
+    val replyText = state.draftReply.ifBlank { review.reply?.comment.orEmpty() }
     val pageUrl = if (review.locationId.startsWith("location_")) {
         "https://www.facebook.com/"
     } else {

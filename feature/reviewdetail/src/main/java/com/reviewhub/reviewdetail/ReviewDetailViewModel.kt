@@ -71,6 +71,17 @@ class ReviewDetailViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Facebook recommendations cannot be replied to through the API, so the UI copies the
+     * draft and opens Facebook. This records that the owner used the fallback.
+     */
+    fun onManualAction(reviewId: String, action: ManualAction) {
+        if (!reviewId.startsWith("fb_")) return
+        viewModelScope.launch {
+            runCatching { facebookRepository.recordManualAction(reviewId, action) }
+        }
+    }
+
     fun onDraftChanged(reply: String) {
         _uiState.update { current ->
             current.copy(
