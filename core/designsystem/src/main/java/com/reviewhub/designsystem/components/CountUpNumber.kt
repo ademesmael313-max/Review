@@ -9,8 +9,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.intl.Locale
 import com.reviewhub.designsystem.theme.ReviewHubMotion
-import java.util.Locale
 
 /**
  * Counts up to a target value when it first appears. Reduced-motion users see the final value
@@ -35,7 +35,7 @@ fun CountUpNumber(
         }
     }
 
-    val formatted = String.format(Locale.getDefault(), "%.${decimals}f", animated.value)
+    val formatted = String.format(Locale.current, "%.${decimals}f", animated.value)
     Text(
         text = formatted,
         style = style,
