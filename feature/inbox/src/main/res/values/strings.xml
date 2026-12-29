@@ -34,4 +34,6 @@
     <string name="inbox_offline_title">You are offline</string>
     <string name="inbox_offline_message">Connect to the internet to load reviews.</string>
     <string name="inbox_reply_swipe">Reply</string>
+    <string name="inbox_celebration_title">Inbox zero</string>
+    <string name="inbox_celebration_message">Every review has been handled. Nicely done.</string>
 </resources>

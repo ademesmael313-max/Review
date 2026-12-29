@@ -17,6 +17,7 @@ import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material3.Card
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -79,6 +80,7 @@ fun AccountsRoute(
         onFacebookPageToggled = viewModel::onFacebookPageToggled,
         onFacebookSync = viewModel::onFacebookSync,
         onFacebookDisconnect = viewModel::onFacebookDisconnect,
+        onDeleteAccount = viewModel::onDeleteAccount,
     )
 }
 
@@ -102,10 +104,38 @@ fun AccountsScreen(
     onFacebookPageToggled: (com.reviewhub.domain.model.FacebookPage, Boolean) -> Unit,
     onFacebookSync: () -> Unit,
     onFacebookDisconnect: () -> Unit,
+    onDeleteAccount: () -> Unit,
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteDialog = false },
+            title = { Text(stringResource(R.string.accounts_delete_title)) },
+            text = { Text(stringResource(R.string.accounts_delete_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteDialog = false
+                        onDeleteAccount()
+                    },
+                ) {
+                    Text(
+                        text = stringResource(R.string.accounts_delete_confirm),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteDialog = false }) {
+                    Text(stringResource(R.string.accounts_delete_cancel))
+                }
+            },
+        )
+    }
 
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
@@ -304,6 +334,27 @@ fun AccountsScreen(
                 onSync = onFacebookSync,
                 onDisconnect = onFacebookDisconnect,
             )
+
+            SectionCard(title = stringResource(R.string.accounts_privacy)) {
+                val privacyUrl = stringResource(R.string.accounts_privacy_policy_url)
+                TextButton(
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, android.net.Uri.parse(privacyUrl)),
+                            )
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.accounts_privacy_policy))
+                }
+                TextButton(onClick = { showDeleteDialog = true }, enabled = !state.isBusy) {
+                    Text(
+                        text = stringResource(R.string.accounts_delete),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
 
             SectionCard(title = stringResource(R.string.accounts_replies)) {
                 if (state.replyStates.isEmpty()) {

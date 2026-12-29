@@ -21,4 +21,12 @@ data class InboxUiState(
 
     val hasNoMatches: Boolean
         get() = allReviews.isNotEmpty() && visibleReviews.isEmpty()
+
+    /**
+     * True when the inbox had reviews and every one of them is now handled or filtered out
+     * by the active filters — the moment worth a short celebration. An account with no
+     * reviews at all is not a celebration; it is an empty state.
+     */
+    val shouldCelebrate: Boolean
+        get() = allReviews.isNotEmpty() && visibleReviews.isEmpty() && !hasNoMatches
 }

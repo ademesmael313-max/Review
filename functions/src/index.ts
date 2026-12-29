@@ -28,6 +28,7 @@ import {createAiClientFromEnv} from './aiClient';
 import {syncFacebookForUid} from './facebook';
 import {googleConfigFromEnv, type AccountDeps} from './accountDeps';
 import {createTokenCipher} from './crypto';
+import {deleteAccountData, handleDeleteAccount} from './deletion';
 import {handleDraftReply} from './draftReply';
 import {createFacebookClient, facebookConfigFromEnv} from './facebookClient';
 import {
@@ -396,8 +397,14 @@ function schedulerDeps() {
   };
 }
 
+export const deleteAccount = onCall(callableOptions, async (request: CallableRequest<unknown>) => {
+  return handleDeleteAccount(contextOf(request));
+});
+
 export {
   handleDraftReply,
+  deleteAccountData,
+  handleDeleteAccount,
   handleOauthCallback,
   moderateReply,
   submitReply,

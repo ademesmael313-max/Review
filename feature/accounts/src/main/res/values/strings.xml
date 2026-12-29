@@ -46,4 +46,13 @@
     <string name="facebook_capability_confirmed">available</string>
     <string name="facebook_capability_needs_approval">needs approval</string>
     <string name="facebook_capability_unavailable">unavailable</string>
+    <string name="accounts_privacy">Privacy &amp; data</string>
+    <string name="accounts_privacy_policy">Privacy policy</string>
+    <string name="accounts_privacy_policy_url">https://reviewhub.example.com/privacy</string>
+    <string name="accounts_delete">Delete account and data</string>
+    <string name="accounts_delete_title">Delete account?</string>
+    <string name="accounts_delete_message">This permanently deletes your account, connected profiles, locations and reviews. It cannot be undone.</string>
+    <string name="accounts_delete_confirm">Delete permanently</string>
+    <string name="accounts_delete_cancel">Keep account</string>
+    <string name="accounts_delete_success">Account deleted</string>
 </resources>
