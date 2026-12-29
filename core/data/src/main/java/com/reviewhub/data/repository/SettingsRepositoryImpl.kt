@@ -10,7 +10,7 @@ import com.reviewhub.domain.model.NotificationSettings
 import com.reviewhub.domain.model.ReviewLocation
 import com.reviewhub.domain.model.ReviewLocations
 import com.reviewhub.domain.model.ReviewSource
-import com.reviewhub.domain.model.SettingsRepository
+import com.reviewhub.domain.repository.SettingsRepository
 import com.reviewhub.domain.model.ThemePreference
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
