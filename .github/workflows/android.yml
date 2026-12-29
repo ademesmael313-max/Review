@@ -155,9 +155,10 @@ jobs:
       - name: Publish rules output
         if: always()
         run: |
-          {
-            echo "### Firestore rules tests"
-            echo '```'
-            tail -c 6000 /tmp/rules.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -f /tmp/rules.log ]; then
+            tail -n 60 /tmp/rules.log | while IFS= read -r line; do
+              echo "::error title=rules-test::$line"
+            done
+          else
+            echo "::error title=rules-test::rules log missing"
+          fi

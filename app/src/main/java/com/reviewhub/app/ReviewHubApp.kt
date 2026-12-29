@@ -39,6 +39,7 @@ private const val ONBOARDING_ROUTE = "onboarding"
 private const val HOME_ROUTE = "home"
 private const val INBOX_ROUTE = "inbox"
 private const val SETTINGS_ROUTE = "settings"
+private const val ACCOUNTS_ROUTE = "accounts"
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable

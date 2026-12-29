@@ -8,10 +8,8 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.reviewhub.data.account.GoogleIdTokenProvider
-import kotlinx.coroutines.suspendCancellableCoroutine
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.resume
 
 /**
  * Bridges Credential Manager (which needs an Activity) to [GoogleIdTokenProvider].
@@ -31,12 +29,9 @@ class ActivityGoogleIdTokenProvider @Inject constructor() : GoogleIdTokenProvide
         if (this.activity === activity) this.activity = null
     }
 
-    override suspend fun getIdToken(): String? = suspendCancellableCoroutine { continuation ->
-        val host = activity
-        if (host == null || BuildConfig.GOOGLE_WEB_CLIENT_ID.isBlank()) {
-            continuation.resume(null)
-            return@suspendCancellableCoroutine
-        }
+    override suspend fun getIdToken(): String? {
+        val host = activity ?: return null
+        if (BuildConfig.GOOGLE_WEB_CLIENT_ID.isBlank()) return null
 
         val manager = CredentialManager.create(host)
         val googleIdOption = GetGoogleIdOption.Builder()
@@ -48,27 +43,20 @@ class ActivityGoogleIdTokenProvider @Inject constructor() : GoogleIdTokenProvide
             .addCredentialOption(googleIdOption)
             .build()
 
-        manager.getCredential(host, request)
-            .addOnSuccessListener { result ->
-                val credential = result.credential
-                if (credential is CustomCredential &&
-                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-                ) {
-                    runCatching {
-                        continuation.resume(
-                            GoogleIdTokenCredential.createFrom(credential.data).id,
-                        )
-                    }.getOrElse { continuation.resume(null) }
-                } else {
-                    continuation.resume(null)
-                }
+        return try {
+            val result = manager.getCredential(host, request)
+            val credential = result.credential
+            if (credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+            ) {
+                GoogleIdTokenCredential.createFrom(credential.data).id
+            } else {
+                null
             }
-            .addOnFailureListener { error ->
-                if (error is GetCredentialCancellationException) {
-                    continuation.resume(null)
-                } else {
-                    continuation.resume(null)
-                }
-            }
+        } catch (error: GetCredentialCancellationException) {
+            null
+        } catch (error: Exception) {
+            null
+        }
     }
 }
