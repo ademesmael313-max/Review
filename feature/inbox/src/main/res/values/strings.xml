@@ -33,4 +33,5 @@
     <string name="inbox_error_message">Reviews could not be loaded. Check your connection and try again.</string>
     <string name="inbox_offline_title">You are offline</string>
     <string name="inbox_offline_message">Connect to the internet to load reviews.</string>
+    <string name="inbox_reply_swipe">Reply</string>
 </resources>
