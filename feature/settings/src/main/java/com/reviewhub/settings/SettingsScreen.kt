@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -47,6 +48,7 @@ import com.reviewhub.domain.model.ThemePreference
 
 @Composable
 fun SettingsRoute(
+    onOpenAccounts: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -58,6 +60,7 @@ fun SettingsRoute(
         onDigestToggled = viewModel::onDigestToggled,
         onAccountToggled = viewModel::onAccountToggled,
         onScenarioSelected = viewModel::onScenarioSelected,
+        onOpenAccounts = onOpenAccounts,
     )
 }
 
@@ -71,6 +74,7 @@ fun SettingsScreen(
     onDigestToggled: (Boolean) -> Unit,
     onAccountToggled: (ReviewSource, Boolean) -> Unit,
     onScenarioSelected: (DemoScenario) -> Unit,
+    onOpenAccounts: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -179,6 +183,13 @@ fun SettingsScreen(
                             onCheckedChange = { checked -> onAccountToggled(account.source, checked) },
                         )
                     }
+                }
+                HorizontalDivider()
+                TextButton(
+                    onClick = onOpenAccounts,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.settings_manage_accounts))
                 }
             }
 
