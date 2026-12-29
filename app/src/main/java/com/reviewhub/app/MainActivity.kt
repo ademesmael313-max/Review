@@ -4,7 +4,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import com.reviewhub.designsystem.gallery.DesignGalleryScreen
 import com.reviewhub.designsystem.theme.ReviewHubTheme
+
+private const val EXTRA_SHOW_DESIGN_GALLERY = "show_design_gallery"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -12,7 +15,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ReviewHubTheme {
-                ReviewHubApp()
+                if (BuildConfig.DEBUG && intent.getBooleanExtra(EXTRA_SHOW_DESIGN_GALLERY, false)) {
+                    DesignGalleryScreen()
+                } else {
+                    ReviewHubApp()
+                }
             }
         }
     }

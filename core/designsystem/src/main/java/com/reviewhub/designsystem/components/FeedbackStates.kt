@@ -2,12 +2,18 @@ package com.reviewhub.designsystem.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,6 +24,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.reviewhub.designsystem.R
+import androidx.compose.ui.graphics.vector.ImageVector
 
 @Composable
 fun LoadingState(
@@ -28,12 +35,13 @@ fun LoadingState(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .heightIn(min = 240.dp)
             .semantics { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         CircularProgressIndicator()
-        Text(text = description, modifier = Modifier.padding(top = 16.dp))
+        Text(text = description, modifier = Modifier.padding(top = 16.dp), style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -48,14 +56,17 @@ fun MessageState(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .heightIn(min = 240.dp)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        StateIcon(icon = Icons.Outlined.Inbox, container = MaterialTheme.colorScheme.surfaceContainerHigh)
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 16.dp),
         )
         Text(
             text = message,
@@ -65,12 +76,11 @@ fun MessageState(
             modifier = Modifier.padding(top = 8.dp),
         )
         if (actionLabel != null && onAction != null) {
-            Button(
+            ReviewPrimaryButton(
+                labelRes = R.string.action_retry,
                 onClick = onAction,
-                modifier = Modifier.padding(top = 20.dp),
-            ) {
-                Text(actionLabel)
-            }
+                modifier = Modifier.padding(top = 24.dp),
+            )
         }
     }
 }
@@ -88,4 +98,13 @@ fun ErrorState(
         onAction = onRetry,
         modifier = modifier,
     )
+}
+
+@Composable
+private fun StateIcon(icon: ImageVector, container: androidx.compose.ui.graphics.Color) {
+    Surface(shape = MaterialTheme.shapes.large, color = container) {
+        Box(modifier = Modifier.size(64.dp), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
 }
