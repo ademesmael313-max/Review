@@ -65,12 +65,17 @@ The `:benchmark` module holds the Macrobenchmark suite. It needs a device or emu
 connected; it is not part of the CI build because it requires hardware.
 
 ```bash
-# Startup and inbox scroll measurements (release build, installed on the device)
+# Startup and inbox scroll measurements on the connected device
 ./gradlew :benchmark:connectedCheck
 
-# Regenerate the Baseline Profile, then replace app/src/main/baseline-prof.txt
-./gradlew :benchmark:generateReleaseBaselineProfile
+# Regenerate the Baseline Profile, then copy the generated baseline-prof.txt over
+# app/src/main/baseline-prof.txt and commit it.
+./gradlew :benchmark:connectedCheck -Pandroid.testInstrumentationRunnerArguments.class=com.reviewhub.benchmark.BaselineProfileGenerator
 ```
+
+The benchmark module measures the app build variant that matches its own build type; add a
+`release` build type (or apply the `androidx.baselineprofile` Gradle plugin) when you want
+the numbers to reflect the shipped, R8-minified build.
 
 Targets: cold start under 1.5 s and no `FrameTimingMetric` frame above 16 ms on the
 reference device.
