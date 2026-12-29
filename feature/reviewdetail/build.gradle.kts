@@ -28,6 +28,11 @@ android {
         unitTests.isIncludeAndroidResources = true
         unitTests.all { test ->
             test.outputs.upToDateWhen { false }
+            if (test.name.contains("ReleaseUnitTest")) {
+                test.filter {
+                    excludeTestsMatching("com.reviewhub.reviewdetail.ReviewDetailScreenTest")
+                }
+            }
         }
     }
 }
