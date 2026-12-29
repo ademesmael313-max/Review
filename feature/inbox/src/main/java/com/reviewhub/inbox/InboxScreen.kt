@@ -110,12 +110,14 @@ fun InboxScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showFilterSheet by remember { mutableStateOf(false) }
+    val handledMessage = stringResource(R.string.inbox_handled_snackbar)
+    val undoLabel = stringResource(R.string.inbox_undo)
 
     LaunchedEffect(state.lastHandled?.id) {
         val handled = state.lastHandled ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = stringResource(R.string.inbox_handled_snackbar),
-            actionLabel = stringResource(R.string.inbox_undo),
+            message = handledMessage,
+            actionLabel = undoLabel,
         )
         if (result == SnackbarResult.ActionPerformed) onUndoHandled()
         onHandledMessageShown()
