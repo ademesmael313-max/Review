@@ -145,7 +145,16 @@ jobs:
         run: |
           firebase --version
           java -version
-          firebase emulators:start --only firestore --project reviewhub-rules-test > /tmp/emulator.log 2>&1 &
+          firebase setup:emulators:firestore || true
+          ls -la ~/.cache/firebase/emulators/ 2>/dev/null || true
+          JAR=$(ls ~/.cache/firebase/emulators/cloud-firestore-emulator-*.jar 2>/dev/null | head -1)
+          echo "emulator jar: ${JAR:-none}"
+          if [ -z "$JAR" ]; then
+            echo "emulator jar missing"
+            exit 1
+          fi
+
+          java -jar "$JAR" --port=8080 --host=127.0.0.1 > /tmp/emulator.log 2>&1 &
           EMULATOR_PID=$!
           trap 'kill $EMULATOR_PID 2>/dev/null || true' EXIT
 
@@ -164,7 +173,8 @@ jobs:
             sleep 2
           done
           if [ "$ready" != "1" ]; then
-            tail -n 60 /tmp/emulator.log || true
+            echo "--- emulator log ---"
+            cat /tmp/emulator.log || true
             exit 1
           fi
 
@@ -175,7 +185,7 @@ jobs:
         run: |
           {
             echo "=== emulator log ==="
-            tail -n 30 /tmp/emulator.log 2>/dev/null || echo "no emulator log"
+            tail -n 80 /tmp/emulator.log 2>/dev/null || echo "no emulator log"
             echo "=== rules test log ==="
             tail -n 40 /tmp/rules.log 2>/dev/null || echo "no rules log"
           } | while IFS= read -r line; do
