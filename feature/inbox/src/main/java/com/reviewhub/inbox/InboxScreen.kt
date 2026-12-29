@@ -43,6 +43,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -58,6 +59,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.reviewhub.designsystem.components.ConnectionBanner
 import com.reviewhub.designsystem.components.ErrorState
+import com.reviewhub.designsystem.components.CelebrationState
+import com.reviewhub.designsystem.components.HapticCue
+import com.reviewhub.designsystem.components.rememberHaptics
 import com.reviewhub.designsystem.components.MessageState
 import com.reviewhub.designsystem.components.ReviewCard
 import com.reviewhub.designsystem.components.ReviewShimmerSkeleton
@@ -114,13 +118,24 @@ fun InboxScreen(
     val handledMessage = stringResource(R.string.inbox_handled_snackbar)
     val undoLabel = stringResource(R.string.inbox_undo)
 
+    val haptics = rememberHaptics()
+
+    // The subtitle is the only place that reads the counts, so it recomposes on its own
+    // while the list keeps its stable per-review keys.
+    val subtitle by remember(state.allReviews) {
+        derivedStateOf { state.allReviews.size to state.attentionCount }
+    }
+
     LaunchedEffect(state.lastHandled?.id) {
         val handled = state.lastHandled ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
             message = handledMessage,
             actionLabel = undoLabel,
         )
-        if (result == SnackbarResult.ActionPerformed) onUndoHandled()
+        if (result == SnackbarResult.ActionPerformed) {
+            haptics(HapticCue.LIGHT)
+            onUndoHandled()
+        }
         onHandledMessageShown()
     }
 
@@ -131,7 +146,7 @@ fun InboxScreen(
                     Column {
                         Text(stringResource(R.string.inbox_title), style = MaterialTheme.typography.titleLarge)
                         Text(
-                            text = stringResource(R.string.inbox_subtitle, state.allReviews.size, state.attentionCount),
+                            text = stringResource(R.string.inbox_subtitle, subtitle.first, subtitle.second),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -295,6 +310,13 @@ private fun InboxList(
         )
         return
     }
+    if (state.shouldCelebrate) {
+        CelebrationState(
+            title = stringResource(R.string.inbox_celebration_title),
+            message = stringResource(R.string.inbox_celebration_message),
+        )
+        return
+    }
     if (state.hasNoMatches) {
         MessageState(
             title = stringResource(R.string.inbox_no_matches_title),
@@ -333,15 +355,18 @@ private fun SwipeableReviewRow(
     onMarkHandled: (Review) -> Unit,
     onOpenReview: (String) -> Unit,
 ) {
+    val haptics = rememberHaptics()
     val dismissState = rememberSwipeToDismissBoxState(
         confirmValueChange = { value ->
             when (value) {
                 SwipeToDismissBoxValue.EndToStart -> {
+                    haptics(HapticCue.SUCCESS)
                     onMarkHandled(review)
                     true
                 }
 
                 SwipeToDismissBoxValue.StartToEnd -> {
+                    haptics(HapticCue.LIGHT)
                     onOpenReview(review.id)
                     false
                 }
@@ -408,7 +433,10 @@ private fun SwipeableReviewRow(
             relativeDate = relativeDate(review.createdAtEpochMillis),
             location = ReviewLocations.all.firstOrNull { it.id == review.locationId },
             sharedKey = "review-${review.id}",
-            onClick = { onOpenReview(review.id) },
+            onClick = {
+                haptics(HapticCue.LIGHT)
+                onOpenReview(review.id)
+            },
         )
     }
 }

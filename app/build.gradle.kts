@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -24,13 +26,38 @@ android {
         buildConfigField("boolean", "BILLING_ENABLED", "false")
     }
 
+    signingConfigs {
+        // Signing material comes from keystore.properties, which is never committed. Without
+        // it the release build is unsigned and only suitable for CI verification.
+        val keystoreProperties = Properties().apply {
+            val file = rootProject.file("keystore.properties")
+            if (file.exists()) file.inputStream().use { load(it) }
+        }
+        if (keystoreProperties.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
             )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
+    }
+
+    bundle {
+        // Per-device language splits; Play serves only the languages the device needs.
+        language.enableSplit = true
     }
 
     compileOptions {
@@ -77,6 +104,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.messaging)
+    implementation(libs.profileinstaller)
     ksp(libs.hilt.compiler)
 
     implementation(project(":core:designsystem"))

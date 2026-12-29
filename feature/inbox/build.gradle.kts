@@ -50,6 +50,7 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.activity.compose)
     testImplementation(libs.androidx.compose.ui.test.junit4)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // Both variants run Compose UI tests, so the harness activity is needed in release too.
+    implementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

@@ -12,6 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -55,8 +57,29 @@ fun ReviewCard(
             null
         },
     ) {
+        val ratingLabel = review.rating?.let { stringResource(R.string.review_rating, it, Review.MAX_RATING) }
+            ?: stringResource(R.string.source_facebook)
+        val statusLabel = stringResource(
+            when {
+                review.needsAttention -> R.string.review_status_needs_attention
+                review.handled -> R.string.review_status_handled
+                review.reply != null -> R.string.review_status_replied
+                review.isNegative -> R.string.review_status_low_rating
+                else -> R.string.review_status_new
+            },
+        )
+        val cardDescription = stringResource(
+            R.string.review_card_semantics,
+            review.reviewerName,
+            ratingLabel,
+            statusLabel,
+        )
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier
+                .padding(20.dp)
+                .semantics(mergeDescendants = true) {
+                    contentDescription = cardDescription
+                },
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

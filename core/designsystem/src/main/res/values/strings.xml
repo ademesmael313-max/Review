@@ -60,4 +60,6 @@
     <string name="gallery_count_up">Count-up value</string>
     <string name="gallery_bottom_nav">Bottom navigation</string>
     <string name="gallery_trend_label">Rating trend for the last seven days</string>
+    <string name="review_card_semantics">%1$s. %2$s. %3$s</string>
+    <string name="review_card_open">Open review</string>
 </resources>

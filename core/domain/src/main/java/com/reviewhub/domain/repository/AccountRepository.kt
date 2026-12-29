@@ -33,4 +33,7 @@ interface AccountRepository {
     suspend fun submitReply(reviewId: String, comment: String): ReplyState
     suspend fun updateReply(reviewId: String, comment: String): ReplyState
     suspend fun deleteReply(reviewId: String): ReplyState
+
+    /** Deletes the account, its stored data and the Firebase user. */
+    suspend fun deleteAccount()
 }

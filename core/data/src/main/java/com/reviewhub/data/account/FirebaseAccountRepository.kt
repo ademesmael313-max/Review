@@ -11,6 +11,8 @@ import com.reviewhub.domain.model.ReplyStatus
 import com.reviewhub.domain.model.SignInResult
 import com.reviewhub.domain.model.SignInUser
 import com.reviewhub.domain.model.SyncSummary
+import com.reviewhub.data.crash.CrashReporter
+import com.reviewhub.data.crash.NoOpCrashReporter
 import com.reviewhub.domain.repository.AccountRepository
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -40,6 +42,7 @@ data class FunctionsConfig(val projectId: String, val region: String = "us-centr
 class FirebaseAccountRepository @Inject constructor(
     private val idTokenProvider: GoogleIdTokenProvider,
     private val functionsConfig: FunctionsConfig,
+    private val crashReporter: CrashReporter = NoOpCrashReporter(),
 ) : AccountRepository {
 
     private val auth = FirebaseAuth.getInstance()
@@ -53,6 +56,7 @@ class FirebaseAccountRepository @Inject constructor(
     override fun observeUser(): Flow<SignInUser?> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             val current = firebaseAuth.currentUser
+            crashReporter.setUserId(current?.uid)
             trySend(
                 current?.let {
                     SignInUser(
@@ -155,6 +159,14 @@ class FirebaseAccountRepository @Inject constructor(
             if (result.has("status")) upsertReplyState(result.toReplyState())
             else upsertReplyState(it)
         }
+    }
+
+    override suspend fun deleteAccount() {
+        call("deleteAccount", JSONObject())
+        auth.signOut()
+        connectionState.value = GoogleConnection()
+        locations.value = emptyList()
+        replyStates.value = emptyList()
     }
 
     private suspend fun refreshAccountStatus() {

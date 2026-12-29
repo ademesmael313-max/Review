@@ -95,6 +95,11 @@ class DemoAccountRepository @Inject constructor() : AccountRepository {
         return state
     }
 
+    override suspend fun deleteAccount() {
+        replies.value = emptyList()
+        signOut()
+    }
+
     private fun demoModeration(comment: String): String? {
         val text = comment.lowercase()
         return when {

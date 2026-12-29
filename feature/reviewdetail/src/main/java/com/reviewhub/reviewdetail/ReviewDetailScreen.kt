@@ -409,6 +409,7 @@ private fun ReplyActionBar(
         FacebookReplyFallback(review = review, state = state, onManualAction = onManualAction)
         return
     }
+    val haptics = com.reviewhub.designsystem.components.rememberHaptics()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -417,7 +418,10 @@ private fun ReplyActionBar(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Button(
-            onClick = onSendClicked,
+            onClick = {
+                haptics(com.reviewhub.designsystem.components.HapticCue.SUCCESS)
+                onSendClicked()
+            },
             enabled = state.canSend,
             modifier = Modifier
                 .fillMaxWidth()

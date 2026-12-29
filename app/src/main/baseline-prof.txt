@@ -1,0 +1,7 @@
+# Baseline profile for ReviewHub. Regenerate with the :benchmark module
+# (com.reviewhub.benchmark.BaselineProfileGenerator) and replace this file with the
+# generated one. The seed keeps a profile in place for a fresh checkout.
+# ART profile rules use H (hot), S (startup) and P (post-startup) flags.
+HSLcom/reviewhub/app/ReviewHubApplication;->onCreate()V
+HSLcom/reviewhub/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSLcom/reviewhub/designsystem/theme/ThemeKt;->ReviewHubTheme(FFLandroidx/compose/runtime/Composer;I)V

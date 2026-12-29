@@ -169,6 +169,11 @@ class AccountsViewModel @Inject constructor(
         CapabilityState.UNAVAILABLE -> "Unavailable"
     }
 
+    fun onDeleteAccount() = run("delete-account") {
+        accountRepository.deleteAccount()
+        _uiState.update { it.copy(message = "Account deleted") }
+    }
+
     fun onMessageShown() = _uiState.update { it.copy(message = null) }
 
     fun onErrorShown() = _uiState.update { it.copy(errorMessage = null) }

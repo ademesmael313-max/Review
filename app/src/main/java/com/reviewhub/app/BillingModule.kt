@@ -5,6 +5,9 @@ import com.reviewhub.data.billing.DemoBillingProvider
 import com.reviewhub.data.billing.HttpAlertsRepository
 import com.reviewhub.data.billing.PlayBillingProvider
 import com.reviewhub.domain.repository.AlertsRepository
+import com.reviewhub.data.crash.CrashReporter
+import com.reviewhub.data.crash.FirebaseCrashReporter
+import com.reviewhub.data.crash.NoOpCrashReporter
 import com.reviewhub.domain.repository.BillingProvider
 import dagger.Module
 import dagger.Provides
@@ -25,6 +28,11 @@ object BillingModule {
         demo: DemoBillingProvider,
         play: PlayBillingProvider,
     ): BillingProvider = if (BuildConfig.BILLING_ENABLED) play else demo
+
+    @Provides
+    @Singleton
+    fun provideCrashReporter(): CrashReporter =
+        if (BuildConfig.FIREBASE_ENABLED) FirebaseCrashReporter() else NoOpCrashReporter()
 
     @Provides
     @Singleton

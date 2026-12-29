@@ -14,3 +14,8 @@ captures/
 !firebase.json
 !firestore.indexes.json
 !.firebaserc
+
+# Release signing material (never commit)
+keystore.properties
+*.jks
+*.keystore
