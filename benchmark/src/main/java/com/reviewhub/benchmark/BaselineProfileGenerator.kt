@@ -17,7 +17,13 @@ class BaselineProfileGenerator {
     @Test
     fun generate() = rule.collect(
         packageName = "com.reviewhub.app",
-        profileName = "baseline-prof.txt",
         includeInStartupProfile = true,
-    )
+    ) {
+        pressHome()
+        startActivityAndWait()
+        device.findObject(androidx.test.uiautomator.By.scrollable(true))?.let { list ->
+            list.scroll(androidx.test.uiautomator.Direction.DOWN, 0.8f)
+            list.scroll(androidx.test.uiautomator.Direction.UP, 0.8f)
+        }
+    }
 }
