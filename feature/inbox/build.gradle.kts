@@ -29,10 +29,6 @@ android {
     }
 }
 
-tasks.withType<Test>().configureEach {
-    filter { failOnNoMatchingTests = false }
-}
-
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
