@@ -17,6 +17,7 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField("String", "DRAFT_REPLY_URL", "\"\"")
     }
 
     buildTypes {
@@ -76,6 +77,7 @@ dependencies {
     implementation(project(":feature:inbox"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:reviewdetail"))
+    implementation(project(":feature:replydraft"))
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

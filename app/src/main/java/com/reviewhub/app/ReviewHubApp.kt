@@ -27,6 +27,10 @@ import com.reviewhub.onboarding.OnboardingScreen
 import com.reviewhub.reviewdetail.REVIEW_DETAIL_ROUTE
 import com.reviewhub.reviewdetail.REVIEW_ID_ARG
 import com.reviewhub.reviewdetail.ReviewDetailRoute
+import com.reviewhub.replydraft.REPLY_DRAFT_REVIEW_ID_ARG
+import com.reviewhub.replydraft.REPLY_DRAFT_ROUTE
+import com.reviewhub.replydraft.ReplyDraftRoute
+import com.reviewhub.replydraft.replyDraftRoute
 import com.reviewhub.reviewdetail.reviewDetailRoute
 import com.reviewhub.settings.SettingsRoute
 
@@ -131,8 +135,24 @@ fun ReviewHubApp() {
                                 ReviewDetailRoute(
                                     reviewId = entry.arguments?.getString(REVIEW_ID_ARG).orEmpty(),
                                     onBack = navController::popBackStack,
+                                    onOpenDrafts = { id ->
+                                        navController.navigate(replyDraftRoute(id)) {
+                                            launchSingleTop = true
+                                        }
+                                    },
                                 )
                             }
+                        }
+                        composable(
+                            route = REPLY_DRAFT_ROUTE,
+                            arguments = listOf(
+                                navArgument(REPLY_DRAFT_REVIEW_ID_ARG) { type = NavType.StringType },
+                            ),
+                        ) { entry ->
+                            ReplyDraftRoute(
+                                reviewId = entry.arguments?.getString(REPLY_DRAFT_REVIEW_ID_ARG).orEmpty(),
+                                onBack = navController::popBackStack,
+                            )
                         }
                     }
                 }

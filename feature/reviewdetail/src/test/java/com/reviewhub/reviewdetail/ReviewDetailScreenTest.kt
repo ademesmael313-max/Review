@@ -57,6 +57,7 @@ class ReviewDetailScreenTest {
                     onDraftChanged = { draftReply = it },
                     onSendClicked = { sendCount++ },
                     onRefresh = {},
+                    onOpenDrafts = {},
                 )
             }
         }

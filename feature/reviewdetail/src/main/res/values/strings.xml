@@ -20,4 +20,5 @@
     <string name="review_event_reopened">Reopened</string>
     <string name="review_detail_location">Location</string>
     <string name="review_detail_offline">Offline — showing the saved copy of this review.</string>
+    <string name="review_draft_replies">Draft replies</string>
 </resources>
