@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
@@ -70,6 +71,7 @@ fun reviewSharedKey(reviewId: String) = "review-$reviewId"
 fun ReviewDetailRoute(
     reviewId: String,
     onBack: () -> Unit,
+    onOpenDrafts: (String) -> Unit,
     viewModel: ReviewDetailViewModel = hiltViewModel(),
 ) {
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()
@@ -79,6 +81,7 @@ fun ReviewDetailRoute(
         onDraftChanged = viewModel::onDraftChanged,
         onSendClicked = viewModel::onSendClicked,
         onRefresh = viewModel::onRefresh,
+        onOpenDrafts = onOpenDrafts,
     )
 }
 
@@ -90,6 +93,7 @@ fun ReviewDetailScreen(
     onDraftChanged: (String) -> Unit,
     onSendClicked: () -> Unit,
     onRefresh: () -> Unit,
+    onOpenDrafts: (String) -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val sentMessage = stringResource(R.string.reply_sent_message)
@@ -112,6 +116,17 @@ fun ReviewDetailScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(DesignR.string.action_back),
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = { state.review?.let { onOpenDrafts(it.id) } },
+                        enabled = state.review != null,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.AutoAwesome,
+                            contentDescription = stringResource(R.string.review_draft_replies),
                         )
                     }
                 },

@@ -1,0 +1,32 @@
+<resources>
+    <string name="reply_draft_title">Draft replies</string>
+    <string name="reply_draft_subtitle">Three options in the reviewer\'s language</string>
+    <string name="reply_draft_review_context">Review</string>
+    <string name="reply_draft_tone">Tone</string>
+    <string name="reply_draft_tone_warm">Warm</string>
+    <string name="reply_draft_tone_professional">Professional</string>
+    <string name="reply_draft_tone_short">Short</string>
+    <string name="reply_draft_notes">Owner notes (optional)</string>
+    <string name="reply_draft_notes_hint">Context only you know, such as what happened on the day.</string>
+    <string name="reply_draft_generate">Generate drafts</string>
+    <string name="reply_draft_regenerate">Generate again</string>
+    <string name="reply_draft_generating">Writing drafts…</string>
+    <string name="reply_draft_skip">Skip animation</string>
+    <string name="reply_draft_edit">Edit</string>
+    <string name="reply_draft_done">Done</string>
+    <string name="reply_draft_save_template">Save as template</string>
+    <string name="reply_draft_template_saved">Template saved on this device</string>
+    <string name="reply_draft_templates">Saved templates</string>
+    <string name="reply_draft_templates_empty">Templates you save appear here and work offline.</string>
+    <string name="reply_draft_use_template">Use</string>
+    <string name="reply_draft_delete_template">Delete</string>
+    <string name="reply_draft_warning_title">Please review before posting</string>
+    <string name="reply_draft_empty_title">No drafts yet</string>
+    <string name="reply_draft_empty_message">Choose a tone, add optional notes, and generate three replies.</string>
+    <string name="reply_draft_error_title">Drafts could not be generated</string>
+    <string name="reply_draft_loading_review">Loading review…</string>
+    <string name="reply_draft_language">Language: %1$s</string>
+    <string name="reply_draft_drafts">Drafts</string>
+    <string name="reply_draft_number">Draft %1$d</string>
+    <string name="reply_draft_review_missing">This review is not available.</string>
+</resources>
