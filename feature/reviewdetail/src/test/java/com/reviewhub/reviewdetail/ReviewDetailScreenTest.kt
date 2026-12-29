@@ -34,7 +34,10 @@ class ReviewDetailScreenTest {
             id = "demo-1",
             reviewerName = "Demo reviewer",
             avatarUrl = null,
+            source = com.reviewhub.domain.model.ReviewSource.GOOGLE,
+            locationId = com.reviewhub.domain.model.ReviewLocations.DOWNTOWN,
             rating = 1,
+            recommendation = null,
             comment = "Demo comment",
             createdAtEpochMillis = 100,
             reply = null,
@@ -48,10 +51,12 @@ class ReviewDetailScreenTest {
                         review = review,
                         draftReply = draftReply,
                         isLoading = false,
+                        screenState = com.reviewhub.domain.model.ScreenState.CONTENT,
                     ),
                     onBack = {},
                     onDraftChanged = { draftReply = it },
                     onSendClicked = { sendCount++ },
+                    onRefresh = {},
                 )
             }
         }

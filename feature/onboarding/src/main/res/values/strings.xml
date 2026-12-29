@@ -1,0 +1,13 @@
+<resources>
+    <string name="onboarding_title">ReviewHub</string>
+    <string name="onboarding_page1_title">Every review, one calm place</string>
+    <string name="onboarding_page1_body">Google stars and Facebook recommendations arrive together, so nothing slips through the cracks.</string>
+    <string name="onboarding_page2_title">See what needs attention</string>
+    <string name="onboarding_page2_body">Low ratings and not-recommended reviews rise to the top, with the context you need to reply well.</string>
+    <string name="onboarding_page3_title">Reply with confidence</string>
+    <string name="onboarding_page3_body">Filter by source or location, search in seconds, and swipe to clear your queue.</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_try_demo">Try demo</string>
+    <string name="onboarding_back">Back</string>
+</resources>

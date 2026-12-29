@@ -1,0 +1,36 @@
+<resources>
+    <string name="inbox_title">Inbox</string>
+    <string name="inbox_subtitle">%1$d reviews · %2$d need attention</string>
+    <string name="inbox_search_placeholder">Search reviews</string>
+    <string name="inbox_search_clear">Clear search</string>
+    <string name="inbox_filter">Filters</string>
+    <string name="inbox_filter_active">%1$d active</string>
+    <string name="inbox_unanswered_only">Unanswered</string>
+    <string name="inbox_source_all">All sources</string>
+    <string name="inbox_source_google">Google</string>
+    <string name="inbox_source_facebook">Facebook</string>
+    <string name="inbox_location_all">All locations</string>
+    <string name="inbox_rating_all">All ratings</string>
+    <string name="inbox_rating_low">1–2 stars</string>
+    <string name="inbox_rating_mid">3 stars</string>
+    <string name="inbox_rating_high">4–5 stars</string>
+    <string name="inbox_sheet_source">Source</string>
+    <string name="inbox_sheet_location">Location</string>
+    <string name="inbox_sheet_rating">Star rating</string>
+    <string name="inbox_sheet_rating_note">Facebook reviews have no stars and are excluded from the rating filter.</string>
+    <string name="inbox_sheet_unanswered">Unanswered only</string>
+    <string name="inbox_sheet_clear">Clear all</string>
+    <string name="inbox_sheet_done">Done</string>
+    <string name="inbox_empty_title">No reviews yet</string>
+    <string name="inbox_empty_message">New reviews will appear here when they arrive.</string>
+    <string name="inbox_no_matches_title">No matching reviews</string>
+    <string name="inbox_no_matches_message">Try clearing a filter or searching for something else.</string>
+    <string name="inbox_clear_filters">Clear filters</string>
+    <string name="inbox_mark_handled">Mark handled</string>
+    <string name="inbox_handled_snackbar">Review marked handled</string>
+    <string name="inbox_undo">Undo</string>
+    <string name="inbox_refresh">Refresh</string>
+    <string name="inbox_error_message">Reviews could not be loaded. Check your connection and try again.</string>
+    <string name="inbox_offline_title">You are offline</string>
+    <string name="inbox_offline_message">Connect to the internet to load reviews.</string>
+</resources>

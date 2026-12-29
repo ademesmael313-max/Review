@@ -1,0 +1,33 @@
+<resources>
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Locations, accounts, and how ReviewHub behaves</string>
+    <string name="settings_locations">Locations</string>
+    <string name="settings_locations_subtitle">Reviews are grouped by the location they belong to.</string>
+    <string name="settings_locations_manage">Manage locations</string>
+    <string name="settings_accounts">Connected accounts</string>
+    <string name="settings_accounts_subtitle">Pull reviews from each source into one inbox.</string>
+    <string name="settings_account_google">Google Business Profile</string>
+    <string name="settings_account_facebook">Facebook Page</string>
+    <string name="settings_account_connected">Connected</string>
+    <string name="settings_account_disconnected">Not connected</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_notifications_subtitle">Choose what reaches you and when.</string>
+    <string name="settings_push">Push notifications</string>
+    <string name="settings_push_desc">Allow ReviewHub to send notifications.</string>
+    <string name="settings_low_rating">Low rating alerts</string>
+    <string name="settings_low_rating_desc">Get notified about 1–2 star and not-recommended reviews.</string>
+    <string name="settings_digest">Weekly digest</string>
+    <string name="settings_digest_desc">A Monday summary of ratings and replies.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_subtitle">Follow the system or pick a theme.</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_demo">Demo states</string>
+    <string name="settings_demo_subtitle">Preview every screen in each data state.</string>
+    <string name="settings_demo_normal">Normal</string>
+    <string name="settings_demo_loading">Loading</string>
+    <string name="settings_demo_empty">Empty</string>
+    <string name="settings_demo_error">Error</string>
+    <string name="settings_demo_offline">Offline</string>
+</resources>

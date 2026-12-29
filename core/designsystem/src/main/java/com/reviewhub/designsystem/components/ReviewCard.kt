@@ -19,7 +19,12 @@ import androidx.compose.ui.unit.dp
 import com.reviewhub.designsystem.R
 import com.reviewhub.designsystem.theme.ReviewHubTheme
 import com.reviewhub.designsystem.theme.ReviewHubTokens
+import com.reviewhub.domain.model.FacebookRecommendation
+import com.reviewhub.domain.model.OwnerReply
 import com.reviewhub.domain.model.Review
+import com.reviewhub.domain.model.ReviewLocation
+import com.reviewhub.domain.model.ReviewLocations
+import com.reviewhub.domain.model.ReviewSource
 
 @Composable
 fun ReviewCard(
@@ -27,11 +32,20 @@ fun ReviewCard(
     relativeDate: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    location: ReviewLocation? = null,
+    showLocation: Boolean = true,
+    sharedKey: String? = null,
 ) {
-    val lowRating = review.rating <= Review.LOW_RATING_THRESHOLD
+    val sharedScope = LocalReviewSharedTransitionScope.current
+    val animatedScope = LocalReviewAnimatedVisibilityScope.current
+    val sharedModifier = if (sharedScope != null && sharedKey != null && animatedScope != null) {
+        with(sharedScope) { reviewSharedElement(sharedKey, animatedScope) }
+    } else {
+        Modifier
+    }
     Card(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
+        modifier = sharedModifier.then(modifier).fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         elevation = CardDefaults.cardElevation(defaultElevation = ReviewHubTokens.elevation.card),
@@ -54,13 +68,21 @@ fun ReviewCard(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        text = relativeDate,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = relativeDate,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (showLocation && location != null) {
+                            LocationBadge(location = location)
+                        }
+                    }
                 }
-                RatingStars(rating = review.rating, showValue = false)
+                SourceRating(review = review, showValue = false)
             }
 
             Text(
@@ -79,8 +101,9 @@ fun ReviewCard(
 private fun ReviewStatusBadge(review: Review) {
     when {
         review.needsAttention -> SentimentChip(Sentiment.Urgent)
+        review.handled -> SentimentChip(Sentiment.Resolved)
         review.reply != null -> SentimentChip(Sentiment.Resolved)
-        review.rating <= Review.LOW_RATING_THRESHOLD -> SentimentChip(Sentiment.Urgent)
+        review.isNegative -> SentimentChip(Sentiment.Urgent)
         else -> SentimentChip(Sentiment.Neutral)
     }
 }
@@ -94,12 +117,40 @@ private fun ReviewCardPreview() {
                 id = "preview",
                 reviewerName = stringResource(R.string.preview_reviewer_name),
                 avatarUrl = null,
+                source = ReviewSource.GOOGLE,
+                locationId = ReviewLocations.DOWNTOWN,
                 rating = 1,
+                recommendation = null,
                 comment = stringResource(R.string.preview_review_comment),
                 createdAtEpochMillis = 0,
                 reply = null,
             ),
             relativeDate = stringResource(R.string.preview_relative_date),
+            location = ReviewLocations.DOWNTOWN,
+            onClick = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ReviewCardFacebookPreview() {
+    ReviewHubTheme {
+        ReviewCard(
+            review = Review(
+                id = "preview-fb",
+                reviewerName = stringResource(R.string.preview_reviewer_name),
+                avatarUrl = null,
+                source = ReviewSource.FACEBOOK,
+                locationId = ReviewLocations.AIRPORT,
+                rating = null,
+                recommendation = FacebookRecommendation.RECOMMENDED,
+                comment = stringResource(R.string.preview_review_comment),
+                createdAtEpochMillis = 0,
+                reply = OwnerReply(stringResource(R.string.preview_owner_reply), 0),
+            ),
+            relativeDate = stringResource(R.string.preview_relative_date),
+            location = ReviewLocations.AIRPORT,
             onClick = {},
         )
     }
