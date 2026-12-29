@@ -1,5 +1,7 @@
 package com.reviewhub.designsystem.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PriorityHigh
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -32,7 +34,7 @@ private fun SummaryCardPreview() {
         SummaryCard(
             value = "2",
             label = stringResource(R.string.preview_summary_label),
-            icon = androidx.compose.material.icons.Icons.Filled.PriorityHigh,
+            icon = Icons.Filled.PriorityHigh,
         )
     }
 }
