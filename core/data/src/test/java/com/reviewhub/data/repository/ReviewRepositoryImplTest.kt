@@ -39,7 +39,7 @@ class ReviewRepositoryImplTest {
         val dao = RecordingReviewDao().apply {
             entities.value = listOf(googleEntity("demo-1"))
         }
-        val preferences = FakePreferences().apply { scenario.value = DemoScenario.EMPTY }
+        val preferences = FakePreferences().apply { scenarioFlow.value = DemoScenario.EMPTY }
         val repository = ReviewRepositoryImpl(dao, FakeSeeder(), preferences)
 
         val visible = repository.observeReviews().first()
@@ -50,7 +50,7 @@ class ReviewRepositoryImplTest {
 
     @Test
     fun refreshReportsOfflineWhenScenarioIsOffline() = runBlocking {
-        val preferences = FakePreferences().apply { scenario.value = DemoScenario.OFFLINE }
+        val preferences = FakePreferences().apply { scenarioFlow.value = DemoScenario.OFFLINE }
         val repository = ReviewRepositoryImpl(RecordingReviewDao(), FakeSeeder(), preferences)
 
         assertEquals(RefreshResult.OFFLINE, repository.refresh())
@@ -90,10 +90,11 @@ private class FakeSeeder : ReviewSeeder {
 }
 
 private class FakePreferences : ReviewPreferences {
-    val scenario = MutableStateFlow(DemoScenario.NORMAL)
+    val scenarioFlow = MutableStateFlow(DemoScenario.NORMAL)
     private val filters = MutableStateFlow(InboxFilters())
     private val reviewFilter = MutableStateFlow(ReviewFilter.ALL)
     override val inboxFilters: Flow<InboxFilters> = filters
+    override val scenario: Flow<DemoScenario> = scenarioFlow
     override val connectionState: Flow<ConnectionState> = MutableStateFlow(ConnectionState.ONLINE)
     override val filter: Flow<ReviewFilter> = reviewFilter
     override suspend fun setFilter(filter: ReviewFilter) {
@@ -103,7 +104,7 @@ private class FakePreferences : ReviewPreferences {
         this.filters.value = filters
     }
     override suspend fun setScenario(scenario: DemoScenario) {
-        this.scenario.value = scenario
+        scenarioFlow.value = scenario
     }
 }
 
