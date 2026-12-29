@@ -72,7 +72,7 @@ class HttpDraftReplyClient @Inject constructor(
             if (drafts.size < 3) {
                 throw DraftReplyException("Draft replies returned fewer than three drafts.")
             }
-            return DraftReplyResult(
+            DraftReplyResult(
                 drafts = drafts,
                 language = result.optString("language", "en"),
                 warning = result.optString("warning", "").takeIf { it.isNotBlank() },
