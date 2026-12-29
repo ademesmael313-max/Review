@@ -55,6 +55,7 @@ export interface GoogleBusinessClient {
   createReply(reviewName: string, comment: string): Promise<{ comment: string }>;
   updateReply(reviewName: string, comment: string): Promise<{ comment: string }>;
   deleteReply(reviewName: string): Promise<void>;
+  setNotificationSetting(account: string, pubsubTopic: string): Promise<void>;
   revokeToken(token: string): Promise<void>;
 }
 
@@ -210,6 +211,13 @@ export function createGoogleBusinessClient(options: GoogleClientOptions): Google
 
     async deleteReply(reviewName: string): Promise<void> {
       await request<void>(`/v4/${encodeURIComponent(reviewName)}/reply`, {method: 'DELETE'});
+    },
+
+    async setNotificationSetting(account: string, pubsubTopic: string): Promise<void> {
+      await request<void>(`/v4/${encodeURIComponent(account)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({notificationSetting: {pubsubTopic}}),
+      });
     },
 
     async revokeToken(token: string): Promise<void> {

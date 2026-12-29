@@ -5,6 +5,8 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -22,6 +24,7 @@ import com.reviewhub.designsystem.components.ReviewBottomNav
 import com.reviewhub.designsystem.components.ReviewTab
 import com.reviewhub.domain.model.ThemePreference
 import com.reviewhub.accounts.AccountsRoute
+import com.reviewhub.billing.BillingRoute
 import com.reviewhub.home.HomeRoute
 import com.reviewhub.inbox.InboxRoute
 import com.reviewhub.onboarding.OnboardingScreen
@@ -40,13 +43,21 @@ private const val HOME_ROUTE = "home"
 private const val INBOX_ROUTE = "inbox"
 private const val SETTINGS_ROUTE = "settings"
 private const val ACCOUNTS_ROUTE = "accounts"
+private const val BILLING_ROUTE = "billing"
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-fun ReviewHubApp() {
+fun ReviewHubApp(navigator: ReviewNavigator) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
+    val pendingReviewId by navigator.pendingReviewId.collectAsState()
+
+    LaunchedEffect(pendingReviewId) {
+        val reviewId = pendingReviewId ?: return@LaunchedEffect
+        navController.navigate(reviewDetailRoute(reviewId)) { launchSingleTop = true }
+        navigator.consume()
+    }
     val themeViewModel: MainViewModel = hiltViewModel()
     val theme by themeViewModel.theme.collectAsStateWithLifecycle()
 
@@ -131,6 +142,11 @@ fun ReviewHubApp() {
                                         launchSingleTop = true
                                     }
                                 },
+                                onOpenBilling = {
+                                    navController.navigate(BILLING_ROUTE) {
+                                        launchSingleTop = true
+                                    }
+                                },
                             )
                         }
                         composable(
@@ -153,6 +169,9 @@ fun ReviewHubApp() {
                         }
                         composable(route = ACCOUNTS_ROUTE) {
                             AccountsRoute(onBack = navController::popBackStack)
+                        }
+                        composable(route = BILLING_ROUTE) {
+                            BillingRoute(onBack = navController::popBackStack)
                         }
                         composable(
                             route = REPLY_DRAFT_ROUTE,

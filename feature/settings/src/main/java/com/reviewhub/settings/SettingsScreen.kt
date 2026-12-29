@@ -49,6 +49,7 @@ import com.reviewhub.domain.model.ThemePreference
 @Composable
 fun SettingsRoute(
     onOpenAccounts: () -> Unit,
+    onOpenBilling: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state = viewModel.uiState.collectAsStateWithLifecycle().value
@@ -61,6 +62,7 @@ fun SettingsRoute(
         onAccountToggled = viewModel::onAccountToggled,
         onScenarioSelected = viewModel::onScenarioSelected,
         onOpenAccounts = onOpenAccounts,
+        onOpenBilling = onOpenBilling,
     )
 }
 
@@ -75,6 +77,7 @@ fun SettingsScreen(
     onAccountToggled: (ReviewSource, Boolean) -> Unit,
     onScenarioSelected: (DemoScenario) -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenBilling: () -> Unit,
 ) {
     Scaffold(
         topBar = {
@@ -190,6 +193,13 @@ fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.settings_manage_accounts))
+                }
+                HorizontalDivider()
+                TextButton(
+                    onClick = onOpenBilling,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.settings_manage_billing))
                 }
             }
 

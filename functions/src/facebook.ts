@@ -261,6 +261,11 @@ export async function syncFacebookRecommendations(
   return {status: 'synced', synced, pages: pages.length, reason: null, failures};
 }
 
+/** Scheduler entry point: no callable auth context, the uid is already trusted. */
+export async function syncFacebookForUid(deps: FacebookDeps, uid: string): Promise<FacebookSyncResult> {
+  return syncFacebookRecommendations(deps, {auth: {uid}, app: {appId: 'scheduler'}});
+}
+
 export interface FacebookStatus {
   connected: boolean;
   needsReconnect: boolean;
