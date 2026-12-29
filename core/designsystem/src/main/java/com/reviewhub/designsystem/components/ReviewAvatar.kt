@@ -26,14 +26,14 @@ fun ReviewAvatar(
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
     } else {
         Box(
             modifier = modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,

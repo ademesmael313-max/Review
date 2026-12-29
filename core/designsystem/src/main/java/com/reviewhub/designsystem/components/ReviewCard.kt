@@ -1,7 +1,6 @@
 package com.reviewhub.designsystem.components
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.reviewhub.designsystem.R
 import com.reviewhub.designsystem.theme.ReviewHubTheme
+import com.reviewhub.designsystem.theme.ReviewHubTokens
 import com.reviewhub.domain.model.Review
 
 @Composable
@@ -33,18 +33,17 @@ fun ReviewCard(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-        border = if (lowRating) {
-            BorderStroke(2.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.45f))
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        elevation = CardDefaults.cardElevation(defaultElevation = ReviewHubTokens.elevation.card),
+        border = if (review.needsAttention) {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.error)
         } else {
             null
         },
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ReviewAvatar(name = review.reviewerName, imageUrl = review.avatarUrl)
@@ -78,36 +77,18 @@ fun ReviewCard(
 
 @Composable
 private fun ReviewStatusBadge(review: Review) {
-    val status = when {
-        review.needsAttention -> stringResource(R.string.review_status_needs_attention)
-        review.reply != null -> stringResource(R.string.review_status_replied)
-        review.rating <= Review.LOW_RATING_THRESHOLD -> stringResource(R.string.review_status_low_rating)
-        else -> stringResource(R.string.review_status_new)
+    when {
+        review.needsAttention -> SentimentChip(Sentiment.Urgent)
+        review.reply != null -> SentimentChip(Sentiment.Resolved)
+        review.rating <= Review.LOW_RATING_THRESHOLD -> SentimentChip(Sentiment.Urgent)
+        else -> SentimentChip(Sentiment.Neutral)
     }
-    val container = when {
-        review.needsAttention -> MaterialTheme.colorScheme.errorContainer
-        review.reply != null -> MaterialTheme.colorScheme.secondaryContainer
-        else -> MaterialTheme.colorScheme.surfaceVariant
-    }
-    val content = when {
-        review.needsAttention -> MaterialTheme.colorScheme.onErrorContainer
-        review.reply != null -> MaterialTheme.colorScheme.onSecondaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    Text(
-        text = status,
-        style = MaterialTheme.typography.labelLarge,
-        color = content,
-        modifier = Modifier
-            .background(container, MaterialTheme.shapes.small)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-    )
 }
 
 @Preview
 @Composable
 private fun ReviewCardPreview() {
-    ReviewHubTheme(dynamicColor = false) {
+    ReviewHubTheme {
         ReviewCard(
             review = Review(
                 id = "preview",

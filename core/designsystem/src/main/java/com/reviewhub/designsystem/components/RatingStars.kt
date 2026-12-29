@@ -28,9 +28,7 @@ fun RatingStars(
 ) {
     val description = stringResource(R.string.review_rating, rating, Review.MAX_RATING)
     Row(
-        modifier = modifier.semantics {
-            contentDescription = description
-        },
+        modifier = modifier.semantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -38,11 +36,7 @@ fun RatingStars(
             Icon(
                 imageVector = if (index < rating) Icons.Filled.Star else Icons.Outlined.StarBorder,
                 contentDescription = null,
-                tint = if (index < rating) {
-                    MaterialTheme.colorScheme.secondary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                tint = if (index < rating) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
             )
         }
