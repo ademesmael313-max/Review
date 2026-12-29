@@ -21,6 +21,7 @@ import com.reviewhub.designsystem.components.LocalReviewSharedTransitionScope
 import com.reviewhub.designsystem.components.ReviewBottomNav
 import com.reviewhub.designsystem.components.ReviewTab
 import com.reviewhub.domain.model.ThemePreference
+import com.reviewhub.accounts.AccountsRoute
 import com.reviewhub.home.HomeRoute
 import com.reviewhub.inbox.InboxRoute
 import com.reviewhub.onboarding.OnboardingScreen
@@ -123,7 +124,13 @@ fun ReviewHubApp() {
                             }
                         }
                         composable(SETTINGS_ROUTE) {
-                            SettingsRoute()
+                            SettingsRoute(
+                                onOpenAccounts = {
+                                    navController.navigate(ACCOUNTS_ROUTE) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                            )
                         }
                         composable(
                             route = REVIEW_DETAIL_ROUTE,
@@ -142,6 +149,9 @@ fun ReviewHubApp() {
                                     },
                                 )
                             }
+                        }
+                        composable(route = ACCOUNTS_ROUTE) {
+                            AccountsRoute(onBack = navController::popBackStack)
                         }
                         composable(
                             route = REPLY_DRAFT_ROUTE,

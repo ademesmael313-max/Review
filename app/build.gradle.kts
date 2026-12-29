@@ -18,6 +18,9 @@ android {
         versionCode = 1
         versionName = "1.0"
         buildConfigField("String", "DRAFT_REPLY_URL", "\"\"")
+        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
+        buildConfigField("boolean", "FIREBASE_ENABLED", "false")
     }
 
     buildTypes {
@@ -67,6 +70,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.hilt.android)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
     ksp(libs.hilt.compiler)
 
     implementation(project(":core:designsystem"))
@@ -78,6 +86,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:reviewdetail"))
     implementation(project(":feature:replydraft"))
+    implementation(project(":feature:accounts"))
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

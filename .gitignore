@@ -11,3 +11,6 @@ captures/
 *.aab
 *.json
 !gradle/libs.versions.toml
+!firebase.json
+!firestore.indexes.json
+!.firebaserc
