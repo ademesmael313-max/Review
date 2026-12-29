@@ -1,4 +1,4 @@
-package com.reviewhub.designsystem.designsystem.components
+package com.reviewhub.designsystem.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row

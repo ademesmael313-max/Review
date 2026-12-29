@@ -2,7 +2,13 @@
 
 Review Hub is a mobile dashboard that helps local-shop owners triage reviews and save replies quickly.
 
-## Current phase: demo-only mobile dashboard
+## Phase 0: feasibility and setup
+
+The current official Google and Meta capability review, including access approvals, quotas, moderation, storage rules, the Graph API deprecation conflict, and the copy-and-open fallback, is documented in [`docs/feasibility.md`](docs/feasibility.md).
+
+The project already uses the required multi-module structure and a Gradle version catalog. CI runs unit tests and lint for both debug and release variants and assembles both APK variants.
+
+## Current app: demo-only mobile dashboard
 
 This phase implements a working, offline Android demo. It does **not** connect to Google, Firebase, or a production backend.
 

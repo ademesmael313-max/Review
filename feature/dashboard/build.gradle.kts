@@ -41,8 +41,8 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-    implementation(projects.core.domain)
-    implementation(projects.core.designsystem)
+    implementation(project(":core:domain"))
+    implementation(project(":core:designsystem"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

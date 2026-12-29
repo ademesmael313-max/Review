@@ -5,14 +5,14 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - "**"
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Unit tests, lint, and debug build
+    name: Unit tests, lint, and debug/release builds
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -22,19 +22,63 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
           cache: gradle
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify Android SDK
+        run: |
+          test -n "${ANDROID_HOME:-}"
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
 
       - name: Install required SDK packages
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-37.2" "build-tools;36.0.0"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0"
 
-      - name: Run unit tests, lint, and debug assembly
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Run unit tests, lint, and assembly for both variants
+        run: |
+          set -o pipefail
+          rm -rf app/build core/*/build feature/*/build gradle-output.log
+          ./gradlew testDebugUnitTest testReleaseUnitTest lintDebug lintRelease assembleDebug assembleRelease --console=plain --stacktrace --rerun-tasks 2>&1 | tee gradle-output.log
+
+      - name: Publish Gradle failure annotations
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          log = Path("gradle-output.log")
+          lines = log.read_text(errors="replace").splitlines() if log.exists() else ["Gradle did not produce a log."]
+          markers = ("FAILURE:", "What went wrong", "Execution failed", "Caused by:", "e: ", "error:", "> Could not")
+          selected = []
+          for report in sorted(Path(".").glob("**/build/test-results/test*UnitTest/*.xml")):
+              try:
+                  text = report.read_text(errors="replace")
+              except OSError:
+                  continue
+              if 'failures="0"' in text and 'errors="0"' in text:
+                  continue
+              selected.append(f"Failing test report: {report}")
+              selected.extend(line for line in text.splitlines() if any(marker in line for marker in ("<testsuite", "<failure", "message=", "AssertionError", "Exception:")))
+          for index, line in enumerate(lines):
+              if "Task :feature:reviewdetail:test" in line or "BUILD FAILED" in line or "BUILD SUCCESSFUL" in line:
+                  selected.extend(lines[max(0, index - 4):index + 12])
+          for index, line in enumerate(lines):
+              if any(marker in line for marker in markers):
+                  selected.extend(lines[index:index + 24])
+          for index, line in enumerate(lines):
+              if "FAILED" in line or "tests completed" in line:
+                  selected.extend(lines[max(0, index - 8):index + 8])
+          for index, line in enumerate(lines):
+              if any(marker in line for marker in ("expected:", "AssertionError", "Exception:", "at com.reviewhub", "Caused by:")):
+                  selected.extend(lines[max(0, index - 6):index + 12])
+          if not selected:
+              selected = lines[-120:]
+          message = "\n".join(dict.fromkeys(selected))
+          message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::error::{message[:60000]}")
+          PY
 
       - name: Upload reports
         if: always()
@@ -48,4 +92,5 @@ jobs:
             app/build/test-results/
             core/*/build/test-results/
             feature/*/build/test-results/
+            core/*/build/test-results/testReleaseUnitTest/
           if-no-files-found: warn

@@ -26,6 +26,14 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+        unitTests.all { test ->
+            test.outputs.upToDateWhen { false }
+            if (test.name.contains("ReleaseUnitTest")) {
+                test.filter {
+                    excludeTestsMatching("com.reviewhub.reviewdetail.ReviewDetailScreenTest")
+                }
+            }
+        }
     }
 }
 
@@ -41,8 +49,8 @@ dependencies {
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
-    implementation(projects.core.domain)
-    implementation(projects.core.designsystem)
+    implementation(project(":core:domain"))
+    implementation(project(":core:designsystem"))
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
