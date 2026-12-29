@@ -2,6 +2,7 @@ package com.reviewhub.designsystem.components
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.rememberSharedContentState
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -21,7 +22,7 @@ fun SharedTransitionScope.reviewSharedElement(
     animatedVisibilityScope: AnimatedVisibilityScope?,
 ): Modifier = if (key != null && animatedVisibilityScope != null) {
     Modifier.sharedElement(
-        state = androidx.compose.animation.rememberSharedContentState(key = key),
+        sharedContentState = rememberSharedContentState(key),
         animatedVisibilityScope = animatedVisibilityScope,
     )
 } else {

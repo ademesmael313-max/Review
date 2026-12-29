@@ -126,7 +126,7 @@ private fun ReviewCardPreview() {
                 reply = null,
             ),
             relativeDate = stringResource(R.string.preview_relative_date),
-            location = ReviewLocations.DOWNTOWN,
+            location = ReviewLocation(ReviewLocations.DOWNTOWN),
             onClick = {},
         )
     }
@@ -150,7 +150,7 @@ private fun ReviewCardFacebookPreview() {
                 reply = OwnerReply(stringResource(R.string.preview_owner_reply), 0),
             ),
             relativeDate = stringResource(R.string.preview_relative_date),
-            location = ReviewLocations.AIRPORT,
+            location = ReviewLocation(ReviewLocations.AIRPORT),
             onClick = {},
         )
     }

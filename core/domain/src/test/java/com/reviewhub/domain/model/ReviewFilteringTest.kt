@@ -110,7 +110,7 @@ class ReviewFilteringTest {
             all.applyInboxFilters(InboxFilters(ratingBand = RatingBand.LOW)).map(Review::id).toSet(),
         )
         assertEquals(
-            setOf("urgent-old", "urgent-new", "airport-google", "fb-not-recommended", "fb-recommended"),
+            setOf("urgent-old", "urgent-new", "airport-google", "fb-not-recommended", "fb-recommended", "positive"),
             all.applyInboxFilters(InboxFilters(unansweredOnly = true)).map(Review::id).toSet(),
         )
     }

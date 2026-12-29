@@ -2,7 +2,7 @@ package com.reviewhub.data.demo
 
 import android.content.Context
 import androidx.annotation.StringRes
-import com.reviewhub.core.data.R
+import com.reviewhub.data.R
 import com.reviewhub.domain.model.FacebookRecommendation
 import com.reviewhub.domain.model.OwnerReply
 import com.reviewhub.domain.model.Review

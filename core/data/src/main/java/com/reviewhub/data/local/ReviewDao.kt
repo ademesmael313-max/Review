@@ -20,7 +20,7 @@ interface ReviewDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(reviews: List<ReviewEntity>)
 
-    @Query("UPDATE reviews SET reply_comment = :comment, reply_updated_at = :updatedAt WHERE id = :reviewId")
+    @Query("UPDATE reviews SET replyComment = :comment, replyUpdatedAtEpochMillis = :updatedAt WHERE id = :reviewId")
     suspend fun updateReply(reviewId: String, comment: String, updatedAt: Long)
 
     @Query("UPDATE reviews SET handled = :handled WHERE id = :reviewId")

@@ -52,6 +52,7 @@ import com.reviewhub.domain.model.ConnectionState
 import com.reviewhub.domain.model.FacebookRecommendation
 import com.reviewhub.domain.model.OwnerReply
 import com.reviewhub.domain.model.Review
+import com.reviewhub.domain.model.ReviewLocation
 import com.reviewhub.domain.model.ReviewLocations
 import com.reviewhub.domain.model.ReviewSource
 
@@ -76,7 +77,7 @@ fun DesignGalleryScreen(
                 ReviewCard(
                     review = googleReview(rating = 1, reply = null),
                     relativeDate = stringResource(R.string.preview_relative_date),
-                    location = ReviewLocations.DOWNTOWN,
+                    location = ReviewLocation(ReviewLocations.DOWNTOWN),
                     onClick = {},
                 )
                 ReviewCard(
@@ -85,19 +86,19 @@ fun DesignGalleryScreen(
                         reply = OwnerReply(stringResource(R.string.preview_owner_reply), 0),
                     ),
                     relativeDate = stringResource(R.string.preview_relative_date),
-                    location = ReviewLocations.RIVERSIDE,
+                    location = ReviewLocation(ReviewLocations.RIVERSIDE),
                     onClick = {},
                 )
                 ReviewCard(
                     review = facebookReview(FacebookRecommendation.RECOMMENDED),
                     relativeDate = stringResource(R.string.preview_relative_date),
-                    location = ReviewLocations.AIRPORT,
+                    location = ReviewLocation(ReviewLocations.AIRPORT),
                     onClick = {},
                 )
                 ReviewCard(
                     review = facebookReview(FacebookRecommendation.NOT_RECOMMENDED),
                     relativeDate = stringResource(R.string.preview_relative_date),
-                    location = ReviewLocations.AIRPORT,
+                    location = ReviewLocation(ReviewLocations.AIRPORT),
                     onClick = {},
                 )
             }
