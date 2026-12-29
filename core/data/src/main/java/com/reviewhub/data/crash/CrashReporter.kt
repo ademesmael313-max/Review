@@ -36,6 +36,9 @@ class FirebaseCrashReporter : CrashReporter {
     }
 
     override fun setUserId(userId: String?) {
-        runCatching { com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().setUserId(userId) }
+        // Crashlytics takes a non-null id; an empty string clears the association.
+        runCatching {
+            com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance().setUserId(userId.orEmpty())
+        }
     }
 }
