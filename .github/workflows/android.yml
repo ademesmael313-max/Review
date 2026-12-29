@@ -141,37 +141,34 @@ jobs:
       - name: Install Firebase CLI
         run: npm install -g firebase-tools
 
-      - name: Start Firestore emulator
+      - name: Run Firestore rules tests
         run: |
           firebase --version
           java -version
-          nohup firebase emulators:start --only firestore --project reviewhub-rules-test > /tmp/emulator.log 2>&1 &
-          echo $! > /tmp/emulator.pid
-          echo "emulator pid $(cat /tmp/emulator.pid)"
+          firebase emulators:start --only firestore --project reviewhub-rules-test > /tmp/emulator.log 2>&1 &
+          EMULATOR_PID=$!
+          trap 'kill $EMULATOR_PID 2>/dev/null || true' EXIT
 
-      - name: Wait for the emulator
-        run: |
+          ready=0
           for attempt in $(seq 1 90); do
             status=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/ || true)
             if [ -n "$status" ] && [ "$status" != "000" ]; then
               echo "emulator ready (HTTP $status)"
-              exit 0
+              ready=1
+              break
+            fi
+            if ! kill -0 $EMULATOR_PID 2>/dev/null; then
+              echo "emulator exited early"
+              break
             fi
             sleep 2
           done
-          echo "emulator did not start"
-          tail -n 40 /tmp/emulator.log || true
-          exit 1
+          if [ "$ready" != "1" ]; then
+            tail -n 60 /tmp/emulator.log || true
+            exit 1
+          fi
 
-      - name: Run Firestore rules tests
-        env:
-          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8080
-        run: npm --prefix functions run test:rules 2>&1 | tee /tmp/rules.log
-
-      - name: Stop Firestore emulator
-        if: always()
-        run: |
-          if [ -f /tmp/emulator.pid ]; then kill "$(cat /tmp/emulator.pid)" 2>/dev/null || true; fi
+          FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 npm --prefix functions run test:rules 2>&1 | tee /tmp/rules.log
 
       - name: Publish rules output
         if: always()
