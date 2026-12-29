@@ -35,12 +35,14 @@ export function toReviewRecord(
       : 'pending';
   return {
     id: reviewIdFromName(review.name),
+    platform: 'google',
     locationId,
     locationName,
     googleReviewName: review.name,
     reviewerName: review.reviewer?.displayName ?? null,
     rating: starRatingToNumber(review.starRating),
     comment: review.comment,
+    recommendation: null,
     replyStatus,
     replyComment: posted ?? existing?.replyComment ?? null,
     // A previously rejected reply stays rejected until the owner edits it, so the reason survives.

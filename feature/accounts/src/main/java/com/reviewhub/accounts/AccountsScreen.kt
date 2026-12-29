@@ -74,6 +74,11 @@ fun AccountsRoute(
         onReplyDeleted = viewModel::onReplyDeleted,
         onMessageShown = viewModel::onMessageShown,
         onErrorShown = viewModel::onErrorShown,
+        onFacebookConnect = viewModel::onFacebookConnect,
+        onFacebookRefresh = viewModel::onFacebookRefresh,
+        onFacebookPageToggled = viewModel::onFacebookPageToggled,
+        onFacebookSync = viewModel::onFacebookSync,
+        onFacebookDisconnect = viewModel::onFacebookDisconnect,
     )
 }
 
@@ -92,6 +97,11 @@ fun AccountsScreen(
     onReplyDeleted: (String) -> Unit,
     onMessageShown: () -> Unit,
     onErrorShown: () -> Unit,
+    onFacebookConnect: () -> Unit,
+    onFacebookRefresh: () -> Unit,
+    onFacebookPageToggled: (com.reviewhub.domain.model.FacebookPage, Boolean) -> Unit,
+    onFacebookSync: () -> Unit,
+    onFacebookDisconnect: () -> Unit,
 ) {
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -285,6 +295,16 @@ fun AccountsScreen(
                 }
             }
 
+            FacebookSection(
+                facebook = state.facebook,
+                enabled = !state.isBusy,
+                onConnect = onFacebookConnect,
+                onRefresh = onFacebookRefresh,
+                onPageToggled = onFacebookPageToggled,
+                onSync = onFacebookSync,
+                onDisconnect = onFacebookDisconnect,
+            )
+
             SectionCard(title = stringResource(R.string.accounts_replies)) {
                 if (state.replyStates.isEmpty()) {
                     Text(
@@ -307,6 +327,139 @@ fun AccountsScreen(
         }
     }
 }
+
+@Composable
+private fun FacebookSection(
+    facebook: com.reviewhub.domain.model.FacebookStatus,
+    enabled: Boolean,
+    onConnect: () -> Unit,
+    onRefresh: () -> Unit,
+    onPageToggled: (com.reviewhub.domain.model.FacebookPage, Boolean) -> Unit,
+    onSync: () -> Unit,
+    onDisconnect: () -> Unit,
+) {
+    SectionCard(title = stringResource(R.string.facebook_section_title)) {
+        if (facebook.needsReconnect) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.facebook_reconnect_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    Text(
+                        text = stringResource(R.string.facebook_reconnect_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    TextButton(onClick = onConnect, enabled = enabled) {
+                        Text(stringResource(R.string.facebook_reconnect_action))
+                    }
+                }
+            }
+        }
+
+        Text(
+            text = if (facebook.connected) {
+                stringResource(R.string.facebook_connected, facebook.scopes.joinToString(", "))
+            } else {
+                stringResource(R.string.facebook_not_connected)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+
+        Text(
+            text = stringResource(
+                R.string.facebook_capabilities,
+                capabilityLabel(facebook.readCapability),
+                capabilityLabel(facebook.replyCapability),
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (facebook.readCapability != com.reviewhub.domain.model.CapabilityState.CONFIRMED) {
+            Text(
+                text = facebook.readReason,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (facebook.pages.isEmpty()) {
+            Text(
+                text = stringResource(R.string.facebook_pages_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            facebook.pages.forEachIndexed { index, page ->
+                if (index > 0) HorizontalDivider()
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(
+                        checked = page.selected,
+                        onCheckedChange = { checked -> onPageToggled(page, checked) },
+                    )
+                    Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(text = page.name, style = MaterialTheme.typography.bodyLarge)
+                        page.category?.let { category ->
+                            Text(
+                                text = category,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(onClick = if (facebook.connected) onRefresh else onConnect, enabled = enabled) {
+                Text(
+                    stringResource(
+                        if (facebook.connected) R.string.facebook_refresh else R.string.facebook_connect,
+                    ),
+                )
+            }
+            OutlinedButton(
+                onClick = onSync,
+                enabled = enabled && facebook.pages.any { it.selected },
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.CloudSync,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = stringResource(R.string.facebook_sync),
+                    modifier = Modifier.padding(start = 8.dp),
+                )
+            }
+            if (facebook.connected) {
+                TextButton(onClick = onDisconnect, enabled = enabled) {
+                    Text(stringResource(R.string.facebook_disconnect))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun capabilityLabel(state: com.reviewhub.domain.model.CapabilityState): String = stringResource(
+    when (state) {
+        com.reviewhub.domain.model.CapabilityState.CONFIRMED -> R.string.facebook_capability_confirmed
+        com.reviewhub.domain.model.CapabilityState.NEEDS_APPROVAL -> R.string.facebook_capability_needs_approval
+        com.reviewhub.domain.model.CapabilityState.UNAVAILABLE -> R.string.facebook_capability_unavailable
+    },
+)
 
 @Composable
 private fun SectionCard(

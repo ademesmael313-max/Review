@@ -103,10 +103,15 @@ class ReviewDetailViewModelTest {
         }
     }
 
-    private fun viewModel(repository: FakeReviewRepository, reviewId: String?) =
+    private fun viewModel(
+        repository: FakeReviewRepository,
+        reviewId: String?,
+        facebook: FakeFacebookRepository = FakeFacebookRepository(),
+    ) =
         ReviewDetailViewModel(
             SavedStateHandle(mapOf(REVIEW_ID_ARG to reviewId)),
             repository,
+            facebook,
         )
 
     private fun review(replyComment: String? = null) = Review(

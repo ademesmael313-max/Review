@@ -5,7 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.reviewhub.domain.model.BusinessLocation
 import com.reviewhub.domain.model.ReplyState
 import com.reviewhub.domain.model.SignInResult
+import com.reviewhub.domain.model.CapabilityState
+import com.reviewhub.domain.model.FacebookPage
+import com.reviewhub.domain.model.FacebookStatus
 import com.reviewhub.domain.repository.AccountRepository
+import com.reviewhub.domain.repository.FacebookRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +22,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AccountsViewModel @Inject constructor(
     private val accountRepository: AccountRepository,
+    private val facebookRepository: FacebookRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AccountsUiState())
@@ -30,12 +35,14 @@ class AccountsViewModel @Inject constructor(
                 accountRepository.observeConnection(),
                 accountRepository.observeLocations(),
                 accountRepository.observeReplyStates(),
-            ) { user, connection, locations, replies ->
+                facebookRepository.observeStatus(),
+            ) { user, connection, locations, replies, facebook ->
                 AccountsUiState(
                     user = user,
                     connection = connection,
                     locations = locations,
                     replyStates = replies,
+                    facebook = facebook,
                     isLoaded = true,
                 )
             }.collect { state ->
@@ -114,6 +121,52 @@ class AccountsViewModel @Inject constructor(
     fun onReplyDeleted(reviewId: String) = run("delete") {
         accountRepository.deleteReply(reviewId)
         _uiState.update { it.copy(message = "Reply deleted") }
+    }
+
+    fun onFacebookConnect() = run("facebook-connect") {
+        val url = facebookRepository.authUrl()
+        _uiState.update { it.copy(message = url.ifBlank { "Demo mode: configure Firebase to connect Facebook." }) }
+    }
+
+    fun onFacebookRefresh() = run("facebook-pages") {
+        val status = facebookRepository.refreshPages()
+        _uiState.update { it.copy(message = "${status.pages.size} Pages found") }
+    }
+
+    fun onFacebookPageToggled(page: FacebookPage, selected: Boolean) {
+        val current = _uiState.value.facebook.pages.filter { it.selected }.map { it.id }
+        val updated = if (selected) current + page.id else current - page.id
+        run("facebook-pages") {
+            facebookRepository.setPages(updated)
+        }
+    }
+
+    fun onFacebookSync() = run("facebook-sync") {
+        val result = facebookRepository.sync()
+        _uiState.update { state ->
+            val message = when (result.status.name) {
+                "SYNCED" -> buildString {
+                    append("Synced ${result.synced} recommendations across ${result.pages} Pages")
+                    if (result.failures.isNotEmpty()) {
+                        append(" — ${result.failures.size} Page(s) failed")
+                    }
+                }
+                "UNAVAILABLE" -> result.reason ?: state.facebook.readReason
+                else -> result.reason ?: "Connect Facebook first"
+            }
+            state.copy(message = message)
+        }
+    }
+
+    fun onFacebookDisconnect() = run("facebook-disconnect") {
+        facebookRepository.disconnect()
+        _uiState.update { it.copy(message = "Facebook disconnected") }
+    }
+
+    fun capabilityLabel(state: CapabilityState): String = when (state) {
+        CapabilityState.CONFIRMED -> "Available"
+        CapabilityState.NEEDS_APPROVAL -> "Needs approval"
+        CapabilityState.UNAVAILABLE -> "Unavailable"
     }
 
     fun onMessageShown() = _uiState.update { it.copy(message = null) }

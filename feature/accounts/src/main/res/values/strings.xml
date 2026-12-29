@@ -31,4 +31,19 @@
     <string name="accounts_reply_hint">Write a public reply…</string>
     <string name="accounts_error_title">Something went wrong</string>
     <string name="accounts_demo_notice">Demo mode: connect a Firebase project to sync real reviews.</string>
+    <string name="facebook_section_title">Facebook Pages</string>
+    <string name="facebook_connect">Connect Facebook</string>
+    <string name="facebook_refresh">Refresh Pages</string>
+    <string name="facebook_sync">Sync recommendations</string>
+    <string name="facebook_disconnect">Disconnect</string>
+    <string name="facebook_not_connected">Not connected</string>
+    <string name="facebook_connected">Connected · permissions: %1$s</string>
+    <string name="facebook_pages_empty">No Pages yet. Connect Facebook to list the Pages you manage.</string>
+    <string name="facebook_reconnect_title">Facebook needs reconnecting</string>
+    <string name="facebook_reconnect_body">The Facebook token expired, so recommendations cannot sync until you reconnect.</string>
+    <string name="facebook_reconnect_action">Reconnect Facebook</string>
+    <string name="facebook_capabilities">Reading: %1$s · Replying: %2$s</string>
+    <string name="facebook_capability_confirmed">available</string>
+    <string name="facebook_capability_needs_approval">needs approval</string>
+    <string name="facebook_capability_unavailable">unavailable</string>
 </resources>

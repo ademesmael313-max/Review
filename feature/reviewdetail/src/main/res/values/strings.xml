@@ -21,4 +21,7 @@
     <string name="review_detail_location">Location</string>
     <string name="review_detail_offline">Offline — showing the saved copy of this review.</string>
     <string name="review_draft_replies">Draft replies</string>
+    <string name="review_facebook_reply_unavailable">Facebook recommendations cannot be replied to through the API. Copy your reply and paste it in Facebook.</string>
+    <string name="review_facebook_copy_reply">Copy reply</string>
+    <string name="review_facebook_open">Open in Facebook</string>
 </resources>
