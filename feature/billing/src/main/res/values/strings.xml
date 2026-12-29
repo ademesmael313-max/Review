@@ -1,0 +1,33 @@
+<resources>
+    <string name="billing_title">Plans &amp; alerts</string>
+    <string name="billing_subtitle">Free trial, then per-location plans</string>
+    <string name="billing_entitlement_active">Active: %1$d locations</string>
+    <string name="billing_entitlement_trial">Free trial: %1$d locations</string>
+    <string name="billing_entitlement_none">No active plan</string>
+    <string name="billing_trial_note">The trial ends in %1$d days</string>
+    <string name="billing_locations">%1$d locations</string>
+    <string name="billing_plans_title">Plans</string>
+    <string name="billing_trial_days">%1$d-day free trial</string>
+    <string name="billing_subscribe">Subscribe</string>
+    <string name="billing_current_plan">Current plan</string>
+    <string name="billing_restore">Restore purchases</string>
+    <string name="billing_manage">Manage in Play</string>
+    <string name="billing_empty">Plans are not available right now.</string>
+    <string name="billing_purchasing">Opening Play…</string>
+    <string name="billing_purchase_success">Subscription active</string>
+    <string name="billing_purchase_cancelled">Purchase cancelled</string>
+    <string name="billing_purchase_failed">Purchase failed: %1$s</string>
+    <string name="billing_restore_success">Purchases restored</string>
+    <string name="billing_restore_failed">No purchases found</string>
+    <string name="alerts_title">Alerts</string>
+    <string name="alerts_push">Push notifications</string>
+    <string name="alerts_push_desc">One push per new bad review, opening that review.</string>
+    <string name="alerts_bad_reviews">Bad review alerts</string>
+    <string name="alerts_weekly">Weekly summary</string>
+    <string name="alerts_weekly_desc">A Monday summary of the last seven days.</string>
+    <string name="alerts_quiet">Quiet hours</string>
+    <string name="alerts_quiet_desc">Pause pushes overnight.</string>
+    <string name="alerts_quiet_start">Start hour</string>
+    <string name="alerts_quiet_end">End hour</string>
+    <string name="alerts_saved">Alert settings saved</string>
+</resources>

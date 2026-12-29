@@ -21,6 +21,7 @@ android {
         buildConfigField("String", "FIREBASE_PROJECT_ID", "\"\"")
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"\"")
         buildConfigField("boolean", "FIREBASE_ENABLED", "false")
+        buildConfigField("boolean", "BILLING_ENABLED", "false")
     }
 
     buildTypes {
@@ -75,6 +76,7 @@ dependencies {
     implementation(libs.googleid)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+    implementation(libs.firebase.messaging)
     ksp(libs.hilt.compiler)
 
     implementation(project(":core:designsystem"))
@@ -87,6 +89,7 @@ dependencies {
     implementation(project(":feature:reviewdetail"))
     implementation(project(":feature:replydraft"))
     implementation(project(":feature:accounts"))
+    implementation(project(":feature:billing"))
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

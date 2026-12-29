@@ -1,12 +1,31 @@
 import {initializeApp} from 'firebase-admin/app';
+import {getMessaging} from 'firebase-admin/messaging';
 import {onCall, onRequest, type CallableRequest} from 'firebase-functions/v2/https';
+import {onSchedule} from 'firebase-functions/v2/scheduler';
 import {defineSecret} from 'firebase-functions/params';
 import {
   getAccountStatus as getAccountStatusHandler,
   listGoogleLocationsForAccount,
   setSelectedLocations,
 } from './accountHandlers';
+import {
+  getAlertSettings,
+  getBillingPlans,
+  getEntitlement,
+  registerDeviceToken,
+  restorePurchases,
+  setAlertSettings,
+  unregisterDeviceToken,
+  verifyPurchase,
+} from './alerts';
+import {FirestoreAlertsStore, toStoredSubscription} from './alertsStore';
+import {
+  PlayBillingProvider,
+  parseServiceAccount,
+  type BillingProvider,
+} from './billing';
 import {createAiClientFromEnv} from './aiClient';
+import {syncFacebookForUid} from './facebook';
 import {googleConfigFromEnv, type AccountDeps} from './accountDeps';
 import {createTokenCipher} from './crypto';
 import {handleDraftReply} from './draftReply';
@@ -25,6 +44,7 @@ import {FirestoreAccountStore} from './firestoreStore';
 import {createGoogleBusinessClient} from './googleClient';
 import {moderateReply} from './moderation';
 import {createOauthState, handleOauthCallback} from './oauth';
+import {handleGoogleReviewNotification, runScheduledSync, runWeeklyDigest} from './scheduler';
 import {FirestoreRateLimiter} from './rateLimit';
 import {deleteReply, listReplyStates, submitReply, updateReply} from './replies';
 import {syncReviews} from './syncReviews';
@@ -37,6 +57,8 @@ const googleClientSecret = defineSecret('GOOGLE_CLIENT_SECRET');
 const tokenEncryptionKey = defineSecret('TOKEN_ENCRYPTION_KEY');
 const facebookAppId = defineSecret('FACEBOOK_APP_ID');
 const facebookAppSecret = defineSecret('FACEBOOK_APP_SECRET');
+const playServiceAccount = defineSecret('PLAY_SERVICE_ACCOUNT_JSON');
+const googleNotificationSecret = defineSecret('GOOGLE_NOTIFICATION_SECRET');
 
 const DEFAULT_MODEL = 'gpt-4o-mini';
 
@@ -242,6 +264,138 @@ export const recordFacebookManualAction = onCall(
   async (request: CallableRequest<unknown>) => recordManualAction(facebookDeps(), contextOf(request), request.data as never),
 );
 
+function alertsDeps() {
+  const config = {
+    packageName: process.env.ANDROID_PACKAGE_NAME ?? 'com.reviewhub.app',
+  };
+  const serviceAccountJson = process.env.PLAY_SERVICE_ACCOUNT_JSON;
+  const billing: BillingProvider | null = serviceAccountJson
+    ? new PlayBillingProvider({
+        packageName: config.packageName,
+        serviceAccount: parseServiceAccount(serviceAccountJson),
+      })
+    : null;
+  return {
+    store: new FirestoreAlertsStore(),
+    billing,
+    push: {
+      send: async (payload: {token: string; notification: {title: string; body: string}; data: Record<string, string>}) => {
+        await getMessaging().send({
+          token: payload.token,
+          notification: payload.notification,
+          data: payload.data,
+        });
+      },
+    },
+  };
+}
+
+export const registerPushToken = onCall(
+  {...callableOptions, secrets: [playServiceAccount, googleClientId, googleClientSecret, tokenEncryptionKey]},
+  async (request: CallableRequest<unknown>) => registerDeviceTokenHandler(request),
+);
+
+async function registerDeviceTokenHandler(request: CallableRequest<unknown>) {
+  const data = (request.data ?? {}) as {token?: unknown; platform?: unknown};
+  return registerDeviceToken(alertsDeps(), contextOf(request), data);
+}
+
+export const unregisterPushToken = onCall(callableOptions, async (request: CallableRequest<unknown>) => {
+  const data = (request.data ?? {}) as {token?: unknown};
+  return unregisterDeviceToken(alertsDeps(), contextOf(request), data);
+});
+
+export const alertSettings = onCall(callableOptions, async (request: CallableRequest<unknown>) => {
+  return getAlertSettings(alertsDeps(), contextOf(request));
+});
+
+export const saveAlertSettings = onCall(callableOptions, async (request: CallableRequest<unknown>) => {
+  return setAlertSettings(alertsDeps(), contextOf(request), (request.data ?? {}) as never);
+});
+
+export const billingPlans = onCall(
+  {...callableOptions, secrets: [playServiceAccount]},
+  async (request: CallableRequest<unknown>) => getBillingPlans(alertsDeps(), contextOf(request)),
+);
+
+export const verifyPlayPurchase = onCall(
+  {...callableOptions, secrets: [playServiceAccount]},
+  async (request: CallableRequest<unknown>) => {
+    const data = (request.data ?? {}) as {purchaseToken?: unknown; productId?: unknown};
+    const result = await verifyPurchase(alertsDeps(), contextOf(request), data);
+    return {entitlement: result.entitlement};
+  },
+);
+
+export const restorePlayPurchases = onCall(
+  {...callableOptions, secrets: [playServiceAccount]},
+  async (request: CallableRequest<unknown>) => {
+    const data = (request.data ?? {}) as {purchases?: unknown};
+    return restorePurchases(alertsDeps(), contextOf(request), data);
+  },
+);
+
+export const billingEntitlement = onCall(
+  {...callableOptions, secrets: [playServiceAccount]},
+  async (request: CallableRequest<unknown>) => getEntitlement(alertsDeps(), contextOf(request)),
+);
+
+export const registerGoogleNotifications = onCall(callableOptions, async (request: CallableRequest<unknown>) => {
+  const uid = contextOf(request).auth?.uid ?? '';
+  const accessToken = await getValidAccessTokenForIndex(uid);
+  const client = accountDeps().createClient(accessToken);
+  const accounts = await client.listAccounts();
+  const topic = process.env.GOOGLE_REVIEWS_PUBSUB_TOPIC ?? '';
+  if (!topic) return {registered: false, reason: 'GOOGLE_REVIEWS_PUBSUB_TOPIC is not configured.'};
+  for (const account of accounts.items) {
+    await client.setNotificationSetting(account.name, topic);
+  }
+  return {registered: true, accounts: accounts.items.length};
+});
+
+async function getValidAccessTokenForIndex(uid: string): Promise<string> {
+  const {getValidAccessToken} = await import('./connections');
+  return getValidAccessToken(accountDeps(), uid);
+}
+
+export const googleReviewNotification = onRequest(
+  {region: 'us-central1', secrets: [googleNotificationSecret]},
+  async (request, response) => {
+    const result = await handleGoogleReviewNotification(
+      {
+        secret: googleNotificationSecret.value(),
+        sync: (uid: string) => syncReviews(accountDeps(), uid).then(() => undefined),
+        accountUids: () => new FirestoreAlertsStore().listAccountUids(),
+      },
+      request.headers as Record<string, string | undefined>,
+      request.body,
+    );
+    response.status(result.status === 'unauthorized' ? 401 : 200).json(result);
+  },
+);
+
+export const scheduledSync = onSchedule('every 15 minutes', async () => {
+  const deps = schedulerDeps();
+  await runScheduledSync(deps);
+});
+
+export const weeklyDigest = onSchedule('0 8 * * 1', async () => {
+  const deps = schedulerDeps();
+  await runWeeklyDigest(deps);
+});
+
+function schedulerDeps() {
+  return {
+    accountStore: new FirestoreAccountStore(),
+    alertsStore: new FirestoreAlertsStore(),
+    push: alertsDeps().push,
+    sources: [
+      {name: 'google' as const, sync: (uid: string) => syncReviews(accountDeps(), uid).then(() => undefined)},
+      {name: 'facebook' as const, sync: (uid: string) => syncFacebookForUid(facebookDeps(), uid).then(() => undefined)},
+    ],
+  };
+}
+
 export {
   handleDraftReply,
   handleOauthCallback,
@@ -252,5 +406,8 @@ export {
   listReplyStates,
   syncReviews as syncReviewsHandler,
   setSelectedLocations as setSelectedLocationsHandler,
+  runScheduledSync,
+  runWeeklyDigest,
+  handleGoogleReviewNotification,
   listGoogleLocationsForAccount,
 };

@@ -31,4 +31,5 @@
     <string name="settings_demo_error">Error</string>
     <string name="settings_demo_offline">Offline</string>
     <string name="settings_manage_accounts">Accounts &amp; Google Business Profile</string>
+    <string name="settings_manage_billing">Plans, alerts &amp; quiet hours</string>
 </resources>

@@ -17,19 +17,34 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var idTokenProvider: ActivityGoogleIdTokenProvider
 
+    @Inject
+    lateinit var reviewNavigator: ReviewNavigator
+
+    private fun handleIntent(intent: android.content.Intent?) {
+        if (intent?.action == ReviewHubMessagingService.ACTION_OPEN_REVIEW) {
+            intent.getStringExtra(ReviewHubMessagingService.EXTRA_REVIEW_ID)?.let { reviewNavigator.openReview(it) }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         idTokenProvider.attach(this)
+        handleIntent(intent)
         enableEdgeToEdge()
         setContent {
             ReviewHubTheme {
                 if (BuildConfig.DEBUG && intent.getBooleanExtra(EXTRA_SHOW_DESIGN_GALLERY, false)) {
                     DesignGalleryScreen()
                 } else {
-                    ReviewHubApp()
+                    ReviewHubApp(reviewNavigator)
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
     }
 
     override fun onDestroy() {

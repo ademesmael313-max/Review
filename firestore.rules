@@ -34,6 +34,29 @@ service cloud.firestore {
         allow read: if isOwner(uid);
         allow write: if false;
       }
+
+      // Notification preferences, FCM tokens and verified purchases are written by the
+      // backend only; clients read their own.
+      match /prefs/{prefId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
+      match /devices/{deviceId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+
+      match /subscriptions/{purchaseToken} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+    }
+
+    // Store configuration (product ids, tiers, trial length). Prices live in Play.
+    match /billing/config {
+      allow read: if isSignedIn();
+      allow write: if false;
     }
 
     // Single-use OAuth CSRF state, backend only.

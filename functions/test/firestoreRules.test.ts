@@ -50,6 +50,22 @@ beforeEach(async () => {
     });
     await db.collection('oauthStates').doc('state-1').set({uid: 'owner-a', expiresAt: 9999999999999, used: false});
     await db.collection('rateLimits').doc('owner-a').set({minuteCount: 1, dayCount: 1});
+    await db.collection('accounts').doc('owner-a').collection('prefs').doc('notifications').set({
+      pushEnabled: true,
+      quietHoursEnabled: true,
+      quietStartHour: 22,
+      quietEndHour: 7,
+      timeZone: 'UTC',
+    });
+    await db.collection('accounts').doc('owner-a').collection('devices').doc('token-1').set({platform: 'android'});
+    await db.collection('accounts').doc('owner-a').collection('subscriptions').doc('token-purchase').set({
+      productId: 'reviewhub_locations_3',
+      state: 'active',
+    });
+    await db.collection('billing').doc('config').set({
+      packageName: 'com.reviewhub.app',
+      plans: [{productId: 'reviewhub_locations_3', tier: 'locations_3', locations: 3, trialDays: 14}],
+    });
     await db.collection('accounts').doc('owner-b').set({email: 'b@example.com'});
   });
 });
@@ -105,6 +121,32 @@ describe('Firestore rules', () => {
     await assertFails(owner.collection('oauthStates').doc('state-1').get());
     await assertFails(owner.collection('rateLimits').doc('owner-a').get());
     await assertFails(owner.collection('oauthStates').doc('state-1').set({uid: 'owner-a'}));
+  });
+
+  it('lets an owner read their own prefs, devices and subscriptions', async () => {
+    const db = testEnv.authenticatedContext('owner-a').firestore();
+    await assertSucceeds(db.collection('accounts').doc('owner-a').collection('prefs').doc('notifications').get());
+    await assertSucceeds(db.collection('accounts').doc('owner-a').collection('devices').doc('token-1').get());
+    await assertSucceeds(
+      db.collection('accounts').doc('owner-a').collection('subscriptions').doc('token-purchase').get(),
+    );
+  });
+
+  it('blocks cross-account access to prefs, devices and subscriptions', async () => {
+    const db = testEnv.authenticatedContext('owner-b').firestore();
+    await assertFails(db.collection('accounts').doc('owner-a').collection('prefs').doc('notifications').get());
+    await assertFails(db.collection('accounts').doc('owner-a').collection('devices').doc('token-1').get());
+    await assertFails(
+      db.collection('accounts').doc('owner-a').collection('subscriptions').doc('token-purchase').get(),
+    );
+  });
+
+  it('lets signed-in users read the store configuration but never write it', async () => {
+    await assertSucceeds(testEnv.authenticatedContext('owner-a').firestore().collection('billing').doc('config').get());
+    await assertFails(testEnv.unauthenticatedContext().firestore().collection('billing').doc('config').get());
+    await assertFails(
+      testEnv.authenticatedContext('owner-a').firestore().collection('billing').doc('config').set({}),
+    );
   });
 
   it('denies unknown collections', async () => {

@@ -47,6 +47,8 @@ export interface ReviewRecord {
   errorMessage: string | null;
   sourceCreatedAt: number;
   updatedAt: number;
+  /** Set when a push was sent for this review so alerts are never duplicated. */
+  alertedAt?: number | null;
   /** Audit trail for the copy-and-open fallback; never claims a reply was posted. */
   manualCopiedAt?: number | null;
   manualOpenedAt?: number | null;
