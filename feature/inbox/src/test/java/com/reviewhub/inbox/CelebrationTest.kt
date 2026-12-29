@@ -111,4 +111,14 @@ class CelebrationTest {
     fun celebrationPredicateIsFalseWithoutReviews() {
         assertEquals(false, InboxUiState().shouldCelebrate)
     }
+
+    @Test
+    fun celebrationPredicateIsFalseWhenFiltersHideUnhandledReviews() {
+        val state = InboxUiState(
+            allReviews = listOf(handledReview),
+            visibleReviews = emptyList(),
+        )
+        assertEquals(true, state.hasNoMatches)
+        assertEquals(false, state.shouldCelebrate)
+    }
 }
