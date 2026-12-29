@@ -60,7 +60,7 @@ class DemoAccountRepository @Inject constructor() : AccountRepository {
 
     override fun observeConnection(): Flow<GoogleConnection> = connection
 
-    override suspend fun googleAuthUrl(): String = "https://accounts.google.com/o/oauth2/v2/auth?demo=true"
+    override suspend fun googleAuthUrl(): String = ""
 
     override fun observeLocations(): Flow<List<BusinessLocation>> = locations
 

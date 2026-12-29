@@ -99,7 +99,7 @@ fun AccountsScreen(
 
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
-        if (message.startsWith("http")) {
+        if (message.startsWith("https://accounts.google.com")) {
             runCatching {
                 context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(message)))
             }

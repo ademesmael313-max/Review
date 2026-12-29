@@ -63,7 +63,12 @@ class AccountsViewModel @Inject constructor(
     }
 
     fun onConnect() = run("connect") {
-        _uiState.update { it.copy(message = accountRepository.googleAuthUrl()) }
+        val url = accountRepository.googleAuthUrl()
+        _uiState.update {
+            it.copy(
+                message = url.ifBlank { "Demo mode: configure Firebase to connect Google." },
+            )
+        }
     }
 
     fun onRefreshLocations() = run("locations") {
