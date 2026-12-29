@@ -35,7 +35,7 @@ fun CountUpNumber(
         }
     }
 
-    val formatted = String.format(Locale.current, "%.${decimals}f", animated.value)
+    val formatted = String.format(Locale.current.platformLocale, "%.${decimals}f", animated.value)
     Text(
         text = formatted,
         style = style,
