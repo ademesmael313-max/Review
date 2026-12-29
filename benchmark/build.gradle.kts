@@ -27,6 +27,11 @@ kotlin {
 }
 
 dependencies {
+    // The Compose compiler plugin (applied by kotlin.compose) needs the runtime on the
+    // class path even though the benchmark sources themselves are not Compose.
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.runtime)
+
     implementation(libs.androidx.test.ext.junit)
     implementation(libs.uiautomator)
     implementation(libs.macrobenchmark)
