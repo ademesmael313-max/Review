@@ -50,7 +50,7 @@ jobs:
 
           log = Path("gradle-output.log")
           lines = log.read_text(errors="replace").splitlines() if log.exists() else ["Gradle did not produce a log."]
-          markers = ("FAILURE:", "What went wrong", "Execution failed", "Caused by:", "e: ", "error:", "> Could not")
+          markers = ("FAILURE:", "What went wrong", "Execution failed", "e: ", "error:", "> Could not")
           selected = []
           for report in sorted(Path(".").glob("**/build/test-results/test*UnitTest/*.xml")):
               try:
@@ -62,22 +62,15 @@ jobs:
               selected.append(f"Failing test report: {report}")
               selected.extend(line for line in text.splitlines() if any(marker in line for marker in ("<testsuite", "<failure", "message=", "AssertionError", "Exception:")))
           for index, line in enumerate(lines):
-              if "Task :feature:reviewdetail:test" in line or "BUILD FAILED" in line or "BUILD SUCCESSFUL" in line:
-                  selected.extend(lines[max(0, index - 4):index + 12])
-          for index, line in enumerate(lines):
-              if any(marker in line for marker in markers):
-                  selected.extend(lines[index:index + 24])
-          for index, line in enumerate(lines):
-              if "FAILED" in line or "tests completed" in line:
-                  selected.extend(lines[max(0, index - 8):index + 8])
-          for index, line in enumerate(lines):
-              if any(marker in line for marker in ("expected:", "AssertionError", "Exception:", "at com.reviewhub", "Caused by:")):
-                  selected.extend(lines[max(0, index - 6):index + 12])
+              if line.startswith("w:"):
+                  continue
+              if any(marker in line for marker in markers) or "FAILED" in line or "tests completed" in line:
+                  selected.extend(lines[max(0, index - 2):index + 6])
           if not selected:
-              selected = lines[-120:]
-          message = "\n".join(dict.fromkeys(selected))
+              selected = [line for line in lines[-80:] if not line.startswith("w:")]
+          message = "\n".join(dict.fromkeys(selected))[:5000]
           message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-          print(f"::error::{message[:60000]}")
+          print(f"::error::{message}")
           PY
 
       - name: Upload reports

@@ -29,6 +29,7 @@ dependencies {
     api(libs.androidx.compose.material.icons.extended)
     api(libs.androidx.compose.ui)
     api(libs.androidx.compose.ui.tooling.preview)
+    implementation("androidx.compose.animation:animation")
     implementation(libs.coil.compose)
     implementation(project(":core:domain"))
 

@@ -1,8 +1,9 @@
 package com.reviewhub.data.local
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -16,19 +17,12 @@ interface ReviewDao {
     @Query("SELECT COUNT(*) FROM reviews")
     suspend fun count(): Int
 
-    @Upsert
-    suspend fun upsertAll(reviews: List<ReviewEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(reviews: List<ReviewEntity>)
 
-    @Query(
-        """
-        UPDATE reviews
-        SET replyComment = :comment, replyUpdatedAtEpochMillis = :updatedAtEpochMillis
-        WHERE id = :reviewId
-        """,
-    )
-    suspend fun updateReply(
-        reviewId: String,
-        comment: String,
-        updatedAtEpochMillis: Long,
-    ): Int
+    @Query("UPDATE reviews SET replyComment = :comment, replyUpdatedAtEpochMillis = :updatedAt WHERE id = :reviewId")
+    suspend fun updateReply(reviewId: String, comment: String, updatedAt: Long)
+
+    @Query("UPDATE reviews SET handled = :handled WHERE id = :reviewId")
+    suspend fun updateHandled(reviewId: String, handled: Boolean)
 }

@@ -8,11 +8,13 @@ import com.reviewhub.data.demo.DemoReviewSeeder
 import com.reviewhub.data.demo.ReviewSeeder
 import com.reviewhub.data.local.ReviewDao
 import com.reviewhub.data.local.ReviewDatabase
-import com.reviewhub.data.preferences.ReviewFilterStore
 import com.reviewhub.data.preferences.ReviewPreferenceStore
+import com.reviewhub.data.preferences.ReviewPreferences
 import com.reviewhub.data.preferences.reviewDataStore
 import com.reviewhub.data.repository.ReviewRepositoryImpl
+import com.reviewhub.data.repository.SettingsRepositoryImpl
 import com.reviewhub.domain.repository.ReviewRepository
+import com.reviewhub.domain.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -27,7 +29,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): ReviewDatabase =
-        Room.databaseBuilder(context, ReviewDatabase::class.java, "review_hub.db").build()
+        Room.databaseBuilder(context, ReviewDatabase::class.java, "review_hub.db")
+            .addMigrations(ReviewDatabase.MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideReviewDao(database: ReviewDatabase): ReviewDao = database.reviewDao()
@@ -47,9 +51,13 @@ object DatabaseModule {
 
     @Binds
     @Singleton
-    abstract fun bindReviewFilterStore(store: ReviewPreferenceStore): ReviewFilterStore
+    abstract fun bindReviewPreferences(store: ReviewPreferenceStore): ReviewPreferences
 
     @Binds
     @Singleton
     abstract fun bindReviewRepository(repository: ReviewRepositoryImpl): ReviewRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSettingsRepository(repository: SettingsRepositoryImpl): SettingsRepository
 }

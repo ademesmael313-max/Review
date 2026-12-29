@@ -13,4 +13,11 @@
     <string name="sending_reply">Saving…</string>
     <string name="reply_sent_message">Reply saved on this phone</string>
     <string name="reply_failed_message">The reply could not be saved. Please try again.</string>
+    <string name="review_history_title">History</string>
+    <string name="review_event_received">Review received</string>
+    <string name="review_event_replied">Owner replied</string>
+    <string name="review_event_handled">Marked handled</string>
+    <string name="review_event_reopened">Reopened</string>
+    <string name="review_detail_location">Location</string>
+    <string name="review_detail_offline">Offline — showing the saved copy of this review.</string>
 </resources>

@@ -76,11 +76,12 @@ fun MessageState(
             modifier = Modifier.padding(top = 8.dp),
         )
         if (actionLabel != null && onAction != null) {
-            ReviewPrimaryButton(
-                labelRes = R.string.action_retry,
+            androidx.compose.material3.Button(
                 onClick = onAction,
                 modifier = Modifier.padding(top = 24.dp),
-            )
+            ) {
+                Text(actionLabel, style = MaterialTheme.typography.labelLarge)
+            }
         }
     }
 }

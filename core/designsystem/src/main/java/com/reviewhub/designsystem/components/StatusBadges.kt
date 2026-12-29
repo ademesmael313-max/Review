@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Business
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material.icons.outlined.PriorityHigh
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Icon
@@ -24,8 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.reviewhub.designsystem.R
-
-enum class ReviewSource { Google, Facebook, Other }
+import com.reviewhub.domain.model.ReviewSource
 
 enum class Sentiment { Urgent, Neutral, Resolved }
 
@@ -35,14 +36,12 @@ fun SourceBadge(
     modifier: Modifier = Modifier,
 ) {
     val label = when (source) {
-        ReviewSource.Google -> R.string.source_google
-        ReviewSource.Facebook -> R.string.source_facebook
-        ReviewSource.Other -> R.string.source_other
+        ReviewSource.GOOGLE -> R.string.source_google
+        ReviewSource.FACEBOOK -> R.string.source_facebook
     }
     val icon = when (source) {
-        ReviewSource.Google -> Icons.Outlined.Business
-        ReviewSource.Facebook -> Icons.Outlined.Business
-        ReviewSource.Other -> Icons.Outlined.Business
+        ReviewSource.GOOGLE -> Icons.Outlined.Star
+        ReviewSource.FACEBOOK -> Icons.Outlined.People
     }
     StatusBadge(
         labelRes = label,
@@ -64,7 +63,7 @@ fun SentimentChip(
         Sentiment.Resolved -> R.string.sentiment_resolved
     }
     val icon = when (sentiment) {
-        Sentiment.Urgent -> Icons.Outlined.Schedule
+        Sentiment.Urgent -> Icons.Outlined.PriorityHigh
         Sentiment.Neutral -> Icons.Outlined.Schedule
         Sentiment.Resolved -> Icons.Outlined.CheckCircle
     }

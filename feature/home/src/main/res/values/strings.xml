@@ -1,0 +1,22 @@
+<resources>
+    <string name="home_title">Overview</string>
+    <string name="home_subtitle">How your locations are doing today</string>
+    <string name="home_average_label">Average rating</string>
+    <string name="home_average_caption">From %1$d Google reviews</string>
+    <string name="home_average_no_data">No Google ratings yet</string>
+    <string name="home_facebook_excluded">Facebook recommendations are counted separately.</string>
+    <string name="home_needs_attention">Needs attention</string>
+    <string name="home_unanswered">Unanswered</string>
+    <string name="home_trend_title">Rating trend</string>
+    <string name="home_trend_subtitle">Average Google rating, last seven days</string>
+    <string name="home_needs_attention_section">Needs attention</string>
+    <string name="home_needs_attention_subtitle">Low ratings and not-recommended reviews</string>
+    <string name="home_empty_title">No reviews yet</string>
+    <string name="home_empty_message">New reviews will appear here as soon as they arrive.</string>
+    <string name="home_all_clear_title">All caught up</string>
+    <string name="home_all_clear_message">No reviews need your attention right now.</string>
+    <string name="home_refresh">Refresh reviews</string>
+    <string name="home_rating_value">%1$.1f</string>
+    <string name="home_offline_title">You are offline</string>
+    <string name="home_offline_message">Connect to the internet to load reviews.</string>
+</resources>
