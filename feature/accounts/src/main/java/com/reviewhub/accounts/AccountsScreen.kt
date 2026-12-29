@@ -352,16 +352,18 @@ private fun ReplyRow(
             )
             StatusChip(reply.status)
         }
-        if (reply.status == ReplyStatus.REJECTED && reply.reason != null) {
+        val rejectionReason = reply.reason
+        if (reply.status == ReplyStatus.REJECTED && rejectionReason != null) {
             Text(
-                text = stringResource(R.string.accounts_rejected_reason, reply.reason),
+                text = stringResource(R.string.accounts_rejected_reason, rejectionReason),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
         }
-        if (reply.status == ReplyStatus.PENDING && reply.errorMessage != null) {
+        val pendingError = reply.errorMessage
+        if (reply.status == ReplyStatus.PENDING && pendingError != null) {
             Text(
-                text = stringResource(R.string.accounts_pending_error, reply.errorMessage),
+                text = stringResource(R.string.accounts_pending_error, pendingError),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )

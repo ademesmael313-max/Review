@@ -142,9 +142,22 @@ jobs:
         run: npm install -g firebase-tools
 
       - name: Run Firestore rules tests against the emulator
-        run: >-
-          firebase emulators:exec
-          --config firebase.json
-          --only firestore
-          --project reviewhub-rules-test
-          "npm --prefix functions run test:rules"
+        run: |
+          firebase --version
+          java -version
+          set -o pipefail
+          firebase emulators:exec \
+            --config firebase.json \
+            --only firestore \
+            --project reviewhub-rules-test \
+            "npm --prefix functions run test:rules" 2>&1 | tee /tmp/rules.log
+
+      - name: Publish rules output
+        if: always()
+        run: |
+          {
+            echo "### Firestore rules tests"
+            echo '```'
+            tail -c 6000 /tmp/rules.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
