@@ -7,6 +7,8 @@ import com.reviewhub.domain.model.ConnectionState
 import com.reviewhub.domain.model.DemoScenario
 import com.reviewhub.domain.model.ScreenState
 import com.reviewhub.domain.model.resolveScreenState
+import com.reviewhub.domain.model.ManualAction
+import com.reviewhub.domain.repository.FacebookRepository
 import com.reviewhub.domain.repository.ReviewRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +23,7 @@ import javax.inject.Inject
 class ReviewDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: ReviewRepository,
+    private val facebookRepository: FacebookRepository,
 ) : ViewModel() {
     private val reviewId: String = savedStateHandle.get<String>(REVIEW_ID_ARG).orEmpty()
     private val _uiState = MutableStateFlow(ReviewDetailUiState())

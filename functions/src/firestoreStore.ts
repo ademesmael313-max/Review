@@ -7,6 +7,7 @@ import type {
   OauthStateRecord,
   ReviewRecord,
 } from './accountTypes';
+import type {FacebookConnectionRecord, FacebookPageRecord} from './facebookTypes';
 
 /**
  * Firestore layout:
@@ -16,6 +17,16 @@ import type {
  *   accounts/{uid}/reviews/{reviewId}                synced reviews + reply state
  *   oauthStates/{state}                              single-use CSRF state (backend only)
  */
+function normalizeReview(id: string, data: Omit<ReviewRecord, 'id'>): ReviewRecord {
+  return {
+    ...data,
+    id,
+    // Documents written before Facebook support existed have no platform field.
+    platform: data.platform ?? 'google',
+    recommendation: data.recommendation ?? null,
+  };
+}
+
 export class FirestoreAccountStore implements AccountStore {
   private db = getFirestore();
 
@@ -106,20 +117,66 @@ export class FirestoreAccountStore implements AccountStore {
 
   async listReviews(uid: string): Promise<ReviewRecord[]> {
     const snapshot = await this.accountRef(uid).collection('reviews').get();
-    return snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...(doc.data() as Omit<ReviewRecord, 'id'>),
-    }));
+    return snapshot.docs.map((doc) => normalizeReview(doc.id, doc.data() as Omit<ReviewRecord, 'id'>));
   }
 
   async getReview(uid: string, reviewId: string): Promise<ReviewRecord | null> {
     const snapshot = await this.accountRef(uid).collection('reviews').doc(reviewId).get();
     if (!snapshot.exists) return null;
-    return {id: snapshot.id, ...(snapshot.data() as Omit<ReviewRecord, 'id'>)};
+    return normalizeReview(snapshot.id, snapshot.data() as Omit<ReviewRecord, 'id'>);
   }
 
   async saveReview(uid: string, review: ReviewRecord): Promise<void> {
     await this.accountRef(uid).collection('reviews').doc(review.id).set(review);
+  }
+
+  async getFacebookConnection(uid: string): Promise<FacebookConnectionRecord | null> {
+    const snapshot = await this.accountRef(uid).collection('connections').doc('facebook').get();
+    if (!snapshot.exists) return null;
+    const data = snapshot.data() ?? {};
+    return {
+      userTokenEnc: String(data.userTokenEnc ?? ''),
+      expiresAt: Number(data.expiresAt ?? 0),
+      appScopedUserId: (data.appScopedUserId as string | null) ?? null,
+      scopes: (data.scopes as string[]) ?? [],
+      connectedAt: Number(data.connectedAt ?? 0),
+    };
+  }
+
+  async saveFacebookConnection(uid: string, connection: FacebookConnectionRecord): Promise<void> {
+    await this.accountRef(uid).collection('connections').doc('facebook').set(connection);
+  }
+
+  async deleteFacebookConnection(uid: string): Promise<void> {
+    await this.accountRef(uid).collection('connections').doc('facebook').delete();
+  }
+
+  async listFacebookPages(uid: string): Promise<FacebookPageRecord[]> {
+    const snapshot = await this.accountRef(uid).collection('pages').get();
+    return snapshot.docs.map((doc) => {
+      const data = doc.data();
+      return {
+        id: doc.id,
+        name: String(data.name ?? ''),
+        category: (data.category as string | null) ?? null,
+        selected: Boolean(data.selected ?? false),
+        pageTokenEnc: String(data.pageTokenEnc ?? ''),
+        connectedAt: Number(data.connectedAt ?? 0),
+      };
+    });
+  }
+
+  async saveFacebookPage(uid: string, page: FacebookPageRecord): Promise<void> {
+    await this.accountRef(uid).collection('pages').doc(page.id).set(page);
+  }
+
+  async setSelectedFacebookPages(uid: string, pageIds: string[]): Promise<void> {
+    const batch = this.db.batch();
+    const snapshot = await this.accountRef(uid).collection('pages').get();
+    snapshot.docs.forEach((doc) => {
+      batch.update(doc.ref, {selected: pageIds.includes(doc.id)});
+    });
+    await batch.commit();
   }
 
   async saveOauthState(state: OauthStateRecord): Promise<void> {

@@ -1,10 +1,14 @@
 package com.reviewhub.app
 
+import com.reviewhub.data.account.CallableClient
 import com.reviewhub.data.account.DemoAccountRepository
+import com.reviewhub.data.account.DemoFacebookRepository
+import com.reviewhub.data.account.HttpFacebookRepository
 import com.reviewhub.data.account.FunctionsConfig
 import com.reviewhub.data.account.GoogleIdTokenProvider
 import com.reviewhub.data.account.FirebaseAccountRepository
 import com.reviewhub.domain.repository.AccountRepository
+import com.reviewhub.domain.repository.FacebookRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,6 +29,20 @@ object AccountsModule {
     @Provides
     @Singleton
     fun provideGoogleIdTokenProvider(provider: ActivityGoogleIdTokenProvider): GoogleIdTokenProvider = provider
+
+    @Provides
+    @Singleton
+    fun provideCallableClient(
+        config: FunctionsConfig,
+        firebase: FirebaseAccountRepository,
+    ): CallableClient = CallableClient(config) { firebase.currentIdToken() }
+
+    @Provides
+    @Singleton
+    fun provideFacebookRepository(
+        demo: DemoFacebookRepository,
+        http: HttpFacebookRepository,
+    ): FacebookRepository = if (BuildConfig.FIREBASE_ENABLED) http else demo
 
     @Provides
     @Singleton

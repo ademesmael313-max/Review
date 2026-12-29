@@ -58,6 +58,7 @@ class ReviewDetailScreenTest {
                     onSendClicked = { sendCount++ },
                     onRefresh = {},
                     onOpenDrafts = {},
+                    onManualAction = { _, _ -> },
                 )
             }
         }

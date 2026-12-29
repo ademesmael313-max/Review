@@ -47,6 +47,9 @@ class FirebaseAccountRepository @Inject constructor(
     private val locations = MutableStateFlow<List<BusinessLocation>>(emptyList())
     private val replyStates = MutableStateFlow<List<ReplyState>>(emptyList())
 
+    /** Exposes the current Firebase ID token for shared callable clients. */
+    suspend fun currentIdToken(): String? = auth.currentUser?.getIdToken(false)?.await()?.token
+
     override fun observeUser(): Flow<SignInUser?> = callbackFlow {
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
             val current = firebaseAuth.currentUser

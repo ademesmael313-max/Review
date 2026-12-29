@@ -1,3 +1,5 @@
+import type {FacebookConnectionRecord, FacebookPageRecord} from './facebookTypes';
+
 export const REPLY_STATUSES = ['pending', 'approved', 'rejected'] as const;
 export type ReplyStatus = (typeof REPLY_STATUSES)[number];
 
@@ -27,20 +29,27 @@ export interface LocationRecord {
   selected: boolean;
 }
 
+export type ReviewPlatform = 'google' | 'facebook';
+
 export interface ReviewRecord {
   id: string;
+  platform: ReviewPlatform;
   locationId: string;
   locationName: string;
   googleReviewName: string;
   reviewerName: string | null;
   rating: number | null;
   comment: string;
+  recommendation: 'positive' | 'negative' | null;
   replyStatus: ReplyStatus;
   replyComment: string | null;
   rejectionReason: string | null;
   errorMessage: string | null;
   sourceCreatedAt: number;
   updatedAt: number;
+  /** Audit trail for the copy-and-open fallback; never claims a reply was posted. */
+  manualCopiedAt?: number | null;
+  manualOpenedAt?: number | null;
 }
 
 export interface OauthStateRecord {
@@ -68,4 +77,12 @@ export interface AccountStore {
 
   saveOauthState(state: OauthStateRecord): Promise<void>;
   consumeOauthState(state: string): Promise<OauthStateRecord | null>;
+
+  getFacebookConnection(uid: string): Promise<FacebookConnectionRecord | null>;
+  saveFacebookConnection(uid: string, connection: FacebookConnectionRecord): Promise<void>;
+  deleteFacebookConnection(uid: string): Promise<void>;
+
+  listFacebookPages(uid: string): Promise<FacebookPageRecord[]>;
+  saveFacebookPage(uid: string, page: FacebookPageRecord): Promise<void>;
+  setSelectedFacebookPages(uid: string, pageIds: string[]): Promise<void>;
 }

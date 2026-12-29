@@ -15,6 +15,8 @@ export class InMemoryAccountStore implements AccountStore {
   locations = new Map<string, Map<string, LocationRecord>>();
   reviews = new Map<string, Map<string, ReviewRecord>>();
   oauthStates = new Map<string, OauthStateRecord>();
+  facebookConnections = new Map<string, import('../src/facebookTypes').FacebookConnectionRecord>();
+  facebookPages = new Map<string, Map<string, import('../src/facebookTypes').FacebookPageRecord>>();
 
   async getAccount(uid: string): Promise<AccountRecord | null> {
     return this.accounts.get(uid) ?? null;
@@ -71,6 +73,36 @@ export class InMemoryAccountStore implements AccountStore {
     const map = this.reviews.get(uid) ?? new Map<string, ReviewRecord>();
     map.set(review.id, review);
     this.reviews.set(uid, map);
+  }
+
+  async getFacebookConnection(uid: string) {
+    return this.facebookConnections.get(uid) ?? null;
+  }
+
+  async saveFacebookConnection(uid: string, connection: import('../src/facebookTypes').FacebookConnectionRecord): Promise<void> {
+    this.facebookConnections.set(uid, connection);
+  }
+
+  async deleteFacebookConnection(uid: string): Promise<void> {
+    this.facebookConnections.delete(uid);
+  }
+
+  async listFacebookPages(uid: string) {
+    return [...(this.facebookPages.get(uid)?.values() ?? [])];
+  }
+
+  async saveFacebookPage(uid: string, page: import('../src/facebookTypes').FacebookPageRecord): Promise<void> {
+    const map = this.facebookPages.get(uid) ?? new Map<string, import('../src/facebookTypes').FacebookPageRecord>();
+    map.set(page.id, page);
+    this.facebookPages.set(uid, map);
+  }
+
+  async setSelectedFacebookPages(uid: string, pageIds: string[]): Promise<void> {
+    const map = this.facebookPages.get(uid);
+    if (!map) return;
+    for (const [id, page] of map) {
+      map.set(id, {...page, selected: pageIds.includes(id)});
+    }
   }
 
   async saveOauthState(state: OauthStateRecord): Promise<void> {
@@ -277,6 +309,112 @@ export async function createMockGoogleServer(initial?: Partial<MockGoogleState>)
   return {
     baseUrl: base,
     tokenUrl: `${base}/token`,
+    state,
+    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+}
+
+export interface MockFacebookState {
+  pages: Array<{id: string; name: string; category: string; access_token: string; tasks: string[]}>;
+  ratings: Record<string, Array<{id: string; recommendation_type: string; review_text?: string; created_time?: string; has_rating?: boolean; reviewer?: {name: string}}>>;
+  failRatingsFor: string[];
+  ratingCalls: string[];
+  scopes: string[];
+  tokenExpiresAt: number;
+}
+
+export interface MockFacebookServer {
+  baseUrl: string;
+  state: MockFacebookState;
+  close: () => Promise<void>;
+}
+
+export async function createMockFacebookServer(initial?: Partial<MockFacebookState>): Promise<MockFacebookServer> {
+  const state: MockFacebookState = {
+    pages: [
+      {id: 'page-1', name: 'Café Downtown', category: 'Cafe', access_token: 'page-token-1', tasks: ['CREATE_CONTENT', 'MODERATE']},
+      {id: 'page-2', name: 'Café Riverside', category: 'Cafe', access_token: 'page-token-2', tasks: ['MODERATE']},
+    ],
+    ratings: {
+      'page-1': [
+        {id: 'rec-1', recommendation_type: 'positive', review_text: 'Best latte in town', created_time: '2026-03-01T09:00:00Z', has_rating: false, reviewer: {name: 'Nadia'}},
+        {id: 'rec-2', recommendation_type: 'negative', review_text: 'Rude staff', created_time: '2026-03-02T09:00:00Z', has_rating: false, reviewer: {name: 'Sam'}},
+      ],
+      'page-2': [
+        {id: 'rec-3', recommendation_type: 'positive', review_text: 'Lovely view', created_time: '2026-03-03T09:00:00Z', has_rating: false, reviewer: {name: 'Tomas'}},
+      ],
+    },
+    failRatingsFor: [],
+    ratingCalls: [],
+    scopes: ['pages_show_list', 'pages_read_user_content'],
+    tokenExpiresAt: Math.floor(Date.now() / 1000) + 3600,
+    ...initial,
+  };
+
+  const server: Server = createServer(async (request, response) => {
+    const url = new URL(request.url ?? '/', 'http://127.0.0.1');
+    const path = url.pathname.replace(/^\/v26\.0/, '');
+
+    if (path === '/oauth/access_token') {
+      const code = url.searchParams.get('code');
+      const grant = url.searchParams.get('grant_type');
+      if (grant === 'fb_exchange_token') {
+        json(response, 200, {access_token: 'fb-long-lived-token', expires_in: 5184000});
+        return;
+      }
+      if (code) {
+        json(response, 200, {access_token: 'fb-short-lived-token', expires_in: 3600});
+        return;
+      }
+      json(response, 400, {error: {message: 'Missing code', code: 1}});
+      return;
+    }
+
+    if (path === '/debug_token') {
+      json(response, 200, {
+        data: {is_valid: true, expires_at: state.tokenExpiresAt, user_id: 'fb-user-1', scopes: state.scopes},
+      });
+      return;
+    }
+
+    if (path === '/me/accounts') {
+      json(response, 200, {data: state.pages});
+      return;
+    }
+
+    const ratingsMatch = /^\/([^/]+)\/ratings$/.exec(path);
+    if (ratingsMatch) {
+      const pageId = ratingsMatch[1];
+      state.ratingCalls.push(pageId);
+      if (state.failRatingsFor.includes(pageId)) {
+        json(response, 400, {error: {message: 'Recommendation fields are deprecated for v22.0 and later', code: 12}});
+        return;
+      }
+      const cursor = url.searchParams.get('after');
+      const all = state.ratings[pageId] ?? [];
+      if (!cursor) {
+        json(response, 200, {data: all.slice(0, 1), paging: {cursors: {after: 'page-2'}, next: 'https://example.invalid/next'}});
+        return;
+      }
+      json(response, 200, {data: all.slice(1), paging: {cursors: {}, next: null}});
+      return;
+    }
+
+    const permissionsMatch = /^\/([^/]+)\/permissions$/.exec(path);
+    if (permissionsMatch && request.method === 'DELETE') {
+      json(response, 200, {success: true});
+      return;
+    }
+
+    json(response, 404, {error: {message: `No mock route for ${request.method} ${path}`, code: 803}});
+  });
+
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address() as AddressInfo;
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+
+  return {
+    baseUrl,
     state,
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };

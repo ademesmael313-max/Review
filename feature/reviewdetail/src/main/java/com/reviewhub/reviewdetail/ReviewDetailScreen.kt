@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -82,6 +83,7 @@ fun ReviewDetailRoute(
         onSendClicked = viewModel::onSendClicked,
         onRefresh = viewModel::onRefresh,
         onOpenDrafts = onOpenDrafts,
+        onManualAction = viewModel::onManualAction,
     )
 }
 
@@ -94,6 +96,7 @@ fun ReviewDetailScreen(
     onSendClicked: () -> Unit,
     onRefresh: () -> Unit,
     onOpenDrafts: (String) -> Unit,
+    onManualAction: (String, com.reviewhub.domain.model.ManualAction) -> Unit,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val sentMessage = stringResource(R.string.reply_sent_message)
@@ -135,7 +138,11 @@ fun ReviewDetailScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (state.review != null && state.screenState == ScreenState.CONTENT) {
-                ReplyActionBar(state = state, onSendClicked = onSendClicked)
+                ReplyActionBar(
+                    state = state,
+                    onSendClicked = onSendClicked,
+                    onManualAction = onManualAction,
+                )
             }
         },
     ) { padding ->
@@ -335,11 +342,73 @@ private fun HistoryTimeline(history: List<ReviewEvent>) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FacebookReplyFallback(
+    review: com.reviewhub.domain.model.Review,
+    state: ReviewDetailUiState,
+    onManualAction: (String, com.reviewhub.domain.model.ManualAction) -> Unit,
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val replyText = state.draft.ifBlank { review.reply?.comment.orEmpty() }
+    val pageUrl = if (review.locationId.startsWith("location_")) {
+        "https://www.facebook.com/"
+    } else {
+        "https://www.facebook.com/${review.locationId}/reviews"
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .imePadding()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.review_facebook_reply_unavailable),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            OutlinedButton(
+                onClick = {
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                        as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(
+                        android.content.ClipData.newPlainText("Review reply", replyText),
+                    )
+                    onManualAction(review.id, com.reviewhub.domain.model.ManualAction.COPIED)
+                },
+                enabled = replyText.isNotBlank(),
+            ) {
+                Text(stringResource(R.string.review_facebook_copy_reply))
+            }
+            OutlinedButton(
+                onClick = {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(pageUrl)),
+                        )
+                    }
+                    onManualAction(review.id, com.reviewhub.domain.model.ManualAction.OPENED)
+                },
+            ) {
+                Text(stringResource(R.string.review_facebook_open))
+            }
+        }
+    }
+}
+
 @Composable
 private fun ReplyActionBar(
     state: ReviewDetailUiState,
     onSendClicked: () -> Unit,
+    onManualAction: (String, com.reviewhub.domain.model.ManualAction) -> Unit,
 ) {
+    val review = state.review
+    if (review != null && review.source == com.reviewhub.domain.model.ReviewSource.FACEBOOK) {
+        FacebookReplyFallback(review = review, state = state, onManualAction = onManualAction)
+        return
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()

@@ -76,3 +76,28 @@ cd functions
 npm test                 # unit + mock Google server tests (no credentials needed)
 npm run test:rules       # requires the Firestore emulator (see CI)
 ```
+
+## Facebook Pages (Phase 5)
+
+Phase 0 concluded that Meta deprecated Recommendation fields for Graph v22.0+ (error 12)
+and documents no recommendation reply operation (`docs/feasibility.md`). Phase 5 therefore
+ships Facebook with explicit capability states rather than pretending the write works.
+
+| Capability | State | Behaviour |
+| --- | --- | --- |
+| Page login | available | Facebook Login for Business requesting only `pages_show_list, pages_read_user_content`. |
+| Recommendation reading | unavailable | `syncFacebookReviews` returns `unavailable` with the reason and makes no Graph call until `FACEBOOK_READ_ENABLED=true` and a real-Page test passes. |
+| Recommendation reply | unavailable | No reply callable exists. The UI offers **Copy reply** and **Open in Facebook** instead. |
+
+- Page tokens and the long-lived user token are stored encrypted with the same
+  `TOKEN_ENCRYPTION_KEY`; the user token is validated with `debug_token` at connect time.
+- An expired token makes `facebookStatus.needsReconnect` true; stored Pages stay visible so
+  the reconnect banner has context, and sync reports `not-connected` with the reason.
+- Sync is per Page and isolated: a failure is collected in `failures` and never stops the
+  other Pages or the Google source.
+- Copy/open actions are recorded as `manualCopiedAt` / `manualOpenedAt` audit fields. They
+  never mark a reply as posted.
+
+Configuration: `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_REDIRECT_URI`,
+`FACEBOOK_API_BASE_URL` (default `https://graph.facebook.com`), `FACEBOOK_API_VERSION`
+(default `v26.0`), `FACEBOOK_READ_ENABLED` (default `false`), `FACEBOOK_SUCCESS_URL`.

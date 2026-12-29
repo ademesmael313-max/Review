@@ -10,6 +10,17 @@ import {createAiClientFromEnv} from './aiClient';
 import {googleConfigFromEnv, type AccountDeps} from './accountDeps';
 import {createTokenCipher} from './crypto';
 import {handleDraftReply} from './draftReply';
+import {createFacebookClient, facebookConfigFromEnv} from './facebookClient';
+import {
+  createFacebookAuthState,
+  disconnectFacebook,
+  getFacebookStatus,
+  handleFacebookCallback,
+  listFacebookPages,
+  recordManualAction,
+  setSelectedFacebookPages,
+  syncFacebookRecommendations,
+} from './facebook';
 import {FirestoreAccountStore} from './firestoreStore';
 import {createGoogleBusinessClient} from './googleClient';
 import {moderateReply} from './moderation';
@@ -24,6 +35,8 @@ const aiApiKey = defineSecret('AI_API_KEY');
 const googleClientId = defineSecret('GOOGLE_CLIENT_ID');
 const googleClientSecret = defineSecret('GOOGLE_CLIENT_SECRET');
 const tokenEncryptionKey = defineSecret('TOKEN_ENCRYPTION_KEY');
+const facebookAppId = defineSecret('FACEBOOK_APP_ID');
+const facebookAppSecret = defineSecret('FACEBOOK_APP_SECRET');
 
 const DEFAULT_MODEL = 'gpt-4o-mini';
 
@@ -66,6 +79,23 @@ function accountDeps(): AccountDeps {
         accessToken,
         clientId: googleClientId.value(),
         clientSecret: googleClientSecret.value(),
+      }),
+  };
+}
+
+function facebookDeps() {
+  const config = facebookConfigFromEnv();
+  return {
+    store: new FirestoreAccountStore(),
+    cipher: createTokenCipher(tokenEncryptionKey.value()),
+    config,
+    createClient: () =>
+      createFacebookClient({
+        baseUrl: config.apiBaseUrl,
+        appId: facebookAppId.value(),
+        appSecret: facebookAppSecret.value(),
+        redirectUri: config.redirectUri,
+        apiVersion: config.apiVersion,
       }),
   };
 }
@@ -152,6 +182,65 @@ export const deleteGoogleReply = onCall(callableOptions, async (request: Callabl
 export const listGoogleReplyStates = onCall(callableOptions, async (request: CallableRequest<unknown>) => {
   return {replies: await listReplyStates(accountDeps(), contextOf(request))};
 });
+
+export const getFacebookAuthUrl = onCall(
+  {...callableOptions, secrets: [facebookAppId, facebookAppSecret, tokenEncryptionKey]},
+  async (request: CallableRequest<unknown>) => {
+    if (!request.auth?.uid) return {error: 'unauthenticated'};
+    return createFacebookAuthState(facebookDeps(), request.auth.uid);
+  },
+);
+
+export const facebookOAuthCallback = onRequest(
+  {region: 'us-central1', secrets: [facebookAppId, facebookAppSecret, tokenEncryptionKey]},
+  async (request, response) => {
+    const appUrl = process.env.FACEBOOK_SUCCESS_URL ?? 'reviewhub://accounts/facebook';
+    try {
+      await handleFacebookCallback(facebookDeps(), {code: request.query.code, state: request.query.state});
+      response.redirect(`${appUrl}?status=connected`);
+    } catch (error) {
+      response.redirect(`${appUrl}?status=error&message=${encodeURIComponent((error as Error).message)}`);
+    }
+  },
+);
+
+export const facebookPages = onCall(
+  {...callableOptions, secrets: [facebookAppId, facebookAppSecret, tokenEncryptionKey]},
+  async (request: CallableRequest<unknown>) => listFacebookPages(facebookDeps(), contextOf(request)),
+);
+
+export const setFacebookPages = onCall(
+  {...callableOptions, secrets: [facebookAppId, facebookAppSecret, tokenEncryptionKey]},
+  async (request: CallableRequest<unknown>) => {
+    const data = (request.data ?? {}) as {pageIds?: unknown};
+    if (!Array.isArray(data.pageIds)) return {error: 'invalid-argument'};
+    return setSelectedFacebookPages(
+      facebookDeps(),
+      contextOf(request),
+      data.pageIds.filter((id): id is string => typeof id === 'string'),
+    );
+  },
+);
+
+export const syncFacebookReviews = onCall(
+  {...callableOptions, secrets: [facebookAppId, facebookAppSecret, tokenEncryptionKey]},
+  async (request: CallableRequest<unknown>) => syncFacebookRecommendations(facebookDeps(), contextOf(request)),
+);
+
+export const facebookStatus = onCall(
+  {...callableOptions, secrets: [facebookAppId, facebookAppSecret, tokenEncryptionKey]},
+  async (request: CallableRequest<unknown>) => getFacebookStatus(facebookDeps(), contextOf(request)),
+);
+
+export const disconnectFacebookAccount = onCall(
+  {...callableOptions, secrets: [facebookAppId, facebookAppSecret, tokenEncryptionKey]},
+  async (request: CallableRequest<unknown>) => disconnectFacebook(facebookDeps(), contextOf(request)),
+);
+
+export const recordFacebookManualAction = onCall(
+  {...callableOptions, secrets: [facebookAppId, facebookAppSecret, tokenEncryptionKey]},
+  async (request: CallableRequest<unknown>) => recordManualAction(facebookDeps(), contextOf(request), request.data as never),
+);
 
 export {
   handleDraftReply,
