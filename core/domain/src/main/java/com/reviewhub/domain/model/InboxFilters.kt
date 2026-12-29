@@ -38,7 +38,7 @@ fun Review.ratingBandOrNull(): RatingBand? {
     }
 }
 
-fun List<Review>.applyInboxFilters(filters: InboxFilters): List<Review> = asSequence()
+fun List<Review>.applyInboxFilters(filters: InboxFilters): List<Review> = this
     .filter { review -> filters.source == null || review.source == filters.source }
     .filter { review -> filters.locationId == null || review.locationId == filters.locationId }
     .filter { review ->
