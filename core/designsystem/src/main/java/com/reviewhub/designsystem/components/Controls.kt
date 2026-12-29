@@ -1,8 +1,6 @@
 package com.reviewhub.designsystem.components
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,7 +26,7 @@ import com.reviewhub.designsystem.R
 
 @Composable
 fun ReviewFilterChips(
-    filters: List<@StringRes Int>,
+    filters: List<Int>,
     selectedIndex: Int,
     onSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -38,7 +36,6 @@ fun ReviewFilterChips(
             .fillMaxWidth()
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        contentPadding = PaddingValues(end = 8.dp),
     ) {
         filters.forEachIndexed { index, labelRes ->
             FilterChip(

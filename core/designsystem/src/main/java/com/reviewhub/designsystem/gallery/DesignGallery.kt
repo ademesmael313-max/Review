@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -148,7 +149,8 @@ private fun GalleryHeading(title: String, subtitle: String) {
 }
 
 @Composable
-private fun GallerySection(title: String, content: @Composable () -> Unit) {
+private fun GallerySection(@StringRes titleRes: Int, content: @Composable () -> Unit) {
+    val title = stringResource(titleRes)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = MaterialTheme.typography.titleLarge)
         HorizontalDivider()
@@ -156,12 +158,17 @@ private fun GallerySection(title: String, content: @Composable () -> Unit) {
     }
 }
 
-private fun galleryReview(rating: Int, reply: OwnerReply?): Review = Review(
-    id = "gallery-$rating",
-    reviewerName = stringResource(R.string.preview_reviewer_name),
-    avatarUrl = null,
-    rating = rating,
-    comment = stringResource(R.string.preview_review_comment),
-    createdAtEpochMillis = 0,
-    reply = reply,
-)
+@Composable
+private fun galleryReview(rating: Int, reply: OwnerReply?): Review {
+    val reviewerName = stringResource(R.string.preview_reviewer_name)
+    val comment = stringResource(R.string.preview_review_comment)
+    return Review(
+        id = "gallery-$rating",
+        reviewerName = reviewerName,
+        avatarUrl = null,
+        rating = rating,
+        comment = comment,
+        createdAtEpochMillis = 0,
+        reply = reply,
+    )
+}

@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.reviewhub.designsystem.R
 import com.reviewhub.designsystem.theme.ReviewHubTheme
+import com.reviewhub.designsystem.theme.ReviewHubTokens
 import com.reviewhub.domain.model.Review
 
 @Composable
